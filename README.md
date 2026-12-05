@@ -80,9 +80,12 @@ For a free demo or first pilot (Neon + Render + Netlify), follow [docs/08-deploy
 - P2-1 registration · P2-2 login, rotating refresh tokens with reuse detection, logout, `/me` · P2-3 tenant context, guards, Prisma tenant guard-rail · P2-4 isolation suite · P2-7 audit log, auth throttling
 - P2-8 app shell (sidebar / mobile bottom bar, permission-aware nav, FR/EN, money/date formatting) · P2-9 login & register screens · P2-10 categories · P2-11 products (search, filters, SKU suggestion, cost fields hidden by role) · P2-12 business settings
 - P3-1 stock engine (row locks, WAC, negative-stock rule, events after commit) · P3-2 concurrency test + reconciliation · P3-3 opening balance · P3-4 document references · P3-5 suppliers · P3-13 adjustments, write-offs, stock count API · P3-14 product ledger + global movements page
+- P3-6 purchase orders (draft, order, cancel) · P3-7 receiving goods (partial/full, idempotent) · P3-8 supplier returns
+- P3-9 point of sale (search/scan, cart, discounts, payment, idempotent completion) · P3-10 receipts (80 mm / A4) · P3-11 sales history and detail (employees see their own) · P3-12 voids and customer returns (Manager+)
 - Part of P4-1: valuation now and `asOf` (`GET /analytics/valuation`), dashboard on real data
+- Deployment: free tier on Neon + Render + Netlify (docs/08), and the whole app in Docker locally (`pnpm app:up`)
 
-**Next**, in backlog order: P2-5 password reset (Mailpit), P2-6 invitations and members, P3-6/7/8 purchases and receiving, P3-9–12 POS sales, receipts, voids and returns, then Phases 4–5 (alerts, reorder recommendations, anomaly rules, reports).
+**Next**, in backlog order: P2-5 password reset (Mailpit), P2-6 invitations and members, P3-15 Playwright flow #1 (product → purchase → receive → sell → ledger), then Phases 4–5 (alerts, reorder recommendations, anomaly rules, reports).
 
 **Known follow-ups**
 

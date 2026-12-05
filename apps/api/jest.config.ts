@@ -9,6 +9,9 @@ const shared: Config = {
 };
 
 const config: Config = {
+  // testTimeout is a global option: Jest ignores it inside a project. e2e hooks boot Nest and
+  // reset the database, which takes longer than the 5 s default on slower machines.
+  testTimeout: 60_000,
   projects: [
     { ...shared, displayName: 'unit', testMatch: ['<rootDir>/src/**/*.spec.ts'] },
     {
@@ -17,7 +20,6 @@ const config: Config = {
       testMatch: ['<rootDir>/test/**/*.e2e-spec.ts'],
       setupFiles: ['<rootDir>/test/setup-env.ts'],
       globalSetup: '<rootDir>/test/global-setup.ts',
-      testTimeout: 60_000,
     },
   ],
 };
