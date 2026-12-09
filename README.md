@@ -82,10 +82,11 @@ For a free demo or first pilot (Neon + Render + Netlify), follow [docs/08-deploy
 - P3-1 stock engine (row locks, WAC, negative-stock rule, events after commit) · P3-2 concurrency test + reconciliation · P3-3 opening balance · P3-4 document references · P3-5 suppliers · P3-13 adjustments, write-offs, stock count API · P3-14 product ledger + global movements page
 - P3-6 purchase orders (draft, order, cancel) · P3-7 receiving goods (partial/full, idempotent) · P3-8 supplier returns
 - P3-9 point of sale (search/scan, cart, discounts, payment, idempotent completion) · P3-10 receipts (80 mm / A4) · P3-11 sales history and detail (employees see their own) · P3-12 voids and customer returns (Manager+)
-- Part of P4-1: valuation now and `asOf` (`GET /analytics/valuation`), dashboard on real data
+- P4-1 sales velocity (7/30/90 days) and valuation now and `asOf` · part of P4-2: dashboard KPIs (net sales today and this month, pending purchases, products to reorder; employees see their own sales)
+- P5-3 reorder point, quantity and confidence (docs/04 §3–6, worked example as a unit test) · P5-4 reorder page grouped by supplier with FR/EN "Pourquoi ?" explanations and one-click draft purchases (`POST /purchases/from-recommendations`), plus the reorder card on the product page. Business plan feature: in the database, `UPDATE businesses SET plan = 'BUSINESS'` for a shop that should see it.
 - Deployment: free tier on Neon + Render + Netlify (docs/08), and the whole app in Docker locally (`pnpm app:up`)
 
-**Next**, in backlog order: P2-5 password reset (Mailpit), P2-6 invitations and members, P3-15 Playwright flow #1 (product → purchase → receive → sell → ledger), then Phases 4–5 (alerts, reorder recommendations, anomaly rules, reports).
+**Next**, see the roadmap: P2-6 invitations and members, P5-1/P5-2 alerts engine and bell, P3-15 Playwright flow #1, the reports (P4-5/P4-6), anomaly rules R1–R2 (P5-6), then credit sales, multiple units, CSV import and WhatsApp receipts. P2-5 password reset moves to after the defence.
 
 **Known follow-ups**
 
