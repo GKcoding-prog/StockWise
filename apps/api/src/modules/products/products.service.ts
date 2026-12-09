@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import type { CreateProductSchema, ProductListQuery, UpdateProductSchema } from '@stockwise/shared';
 import type { z } from 'zod';
 import { RequestContext } from '../../common/context/request-context';
-import { D, ZERO, qtyString } from '../../common/decimal';
+import { D, ZERO, qtyString, roundQty } from '../../common/decimal';
 import { AppError } from '../../common/errors/app-error';
 import { isUniqueViolation } from '../../common/errors/prisma-errors';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService, type Tx } from '../../prisma/prisma.service';
+import { averageDailySales, daysOfHistory } from '../analytics/intelligence';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { StockQueryService } from '../inventory/stock-query.service';
@@ -243,20 +244,14 @@ export class ProductsService {
       FROM "stock_movements"
       WHERE "businessId" = ${businessId}::uuid AND "productId" = ${productId}::uuid`;
     const r = rows[0];
-    const daysOfHistory = r.firstMovementAt
-      ? Math.max(1, Math.ceil((Date.now() - r.firstMovementAt.getTime()) / 86_400_000))
-      : 0;
-    const window = (days: number, netSold: string) => {
-      const effectiveDays = Math.min(days, daysOfHistory);
-      return {
-        days,
-        netSold: qtyString(D(netSold)),
-        averageDailySales:
-          effectiveDays > 0 ? D(netSold).dividedBy(effectiveDays).toFixed(3) : '0.000',
-      };
-    };
+    const history = daysOfHistory(r.firstMovementAt, new Date());
+    const window = (days: number, netSold: string) => ({
+      days,
+      netSold: qtyString(D(netSold)),
+      averageDailySales: qtyString(roundQty(averageDailySales(D(netSold), days, history))),
+    });
     return {
-      daysOfHistory,
+      daysOfHistory: history,
       windows: [window(7, r.d7), window(30, r.d30), window(90, r.d90)],
     };
   }

@@ -1,4 +1,4 @@
-import { Controller, Get, Module, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { localDate } from '@stockwise/shared';
 import { z } from 'zod';
 import { RequirePermissions } from '../../common/auth/decorators';
@@ -7,6 +7,7 @@ import { D, moneyString, qtyString, roundMoney } from '../../common/decimal';
 import { ZodPipe, type Out } from '../../common/pipes/zod.pipe';
 import { addDays, startOfLocalDay } from '../../common/time';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AnalyticsService } from './analytics.service';
 
 const ValuationQuerySchema = z.object({ asOf: localDate.optional() });
 
@@ -18,18 +19,41 @@ interface ValuationRow {
   productCount: bigint;
 }
 
-/**
- * Inventory valuation at weighted average cost (docs/04 §9).
- * Now: Σ OH × averageCost. At a past date D: for each product × warehouse, the last movement
- * on or before the end of D gives quantityAfter × averageCostAfter.
- */
 @Controller('analytics')
 export class AnalyticsController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly ctx: RequestContext,
+    private readonly analytics: AnalyticsService,
   ) {}
 
+  /** Role-shaped KPIs (docs/04 §10). Any member; each block follows the caller's permissions. */
+  @Get('dashboard')
+  dashboard() {
+    return this.analytics.dashboard();
+  }
+
+  /** Products to reorder now, most urgent first (docs/04 §3–5). Business plan. */
+  @Get('reorder-recommendations')
+  @RequirePermissions('analytics.view')
+  async reorderRecommendations() {
+    this.analytics.requireFeature('reorderRecommendations');
+    return { data: await this.analytics.reorderRecommendations() };
+  }
+
+  /** The full reorder calculation for one product, for the "Pourquoi ?" explanation. */
+  @Get('products/:id/reorder')
+  @RequirePermissions('analytics.view')
+  productReorder(@Param('id', ParseUUIDPipe) id: string) {
+    this.analytics.requireFeature('reorderRecommendations');
+    return this.analytics.productReorder(id);
+  }
+
+  /**
+   * Inventory valuation at weighted average cost (docs/04 §9).
+   * Now: Σ OH × averageCost. At a past date D: for each product × warehouse, the last movement
+   * on or before the end of D gives quantityAfter × averageCostAfter.
+   */
   @Get('valuation')
   @RequirePermissions('products.view_cost')
   async valuation(@Query(new ZodPipe(ValuationQuerySchema)) q: Out<typeof ValuationQuerySchema>) {
@@ -81,6 +105,3 @@ export class AnalyticsController {
     };
   }
 }
-
-@Module({ controllers: [AnalyticsController] })
-export class AnalyticsModule {}

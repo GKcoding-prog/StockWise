@@ -24,6 +24,8 @@ describe('Tenant isolation', () => {
     await resetDatabase(t.prisma);
     a = await registerOwner(t, 'Shop A');
     b = await registerOwner(t, 'Shop B');
+    // Reorder recommendations are a Business-plan feature; give A access so the lookup runs.
+    await t.prisma.business.update({ where: { id: a.businessId }, data: { plan: 'BUSINESS' } });
 
     const category = await t
       .http()
@@ -301,6 +303,22 @@ describe('Tenant isolation', () => {
   ];
   notFound.push(...saleRows);
 
+  const analyticsRows: Row[] = [
+    [
+      'GET /analytics/products/{product}/reorder',
+      'get',
+      () => `/api/v1/analytics/products/${ids.product}/reorder`,
+      null,
+    ],
+    [
+      'POST /purchases/from-recommendations with their product',
+      'post',
+      () => '/api/v1/purchases/from-recommendations',
+      () => ({ lines: [{ productId: ids.product, quantity: '5' }] }),
+    ],
+  ];
+  notFound.push(...analyticsRows);
+
   it.each(notFound)('%s → 404 for another business', async (_label, method, path, body) => {
     // Idempotency-Key is required by some writes; send one everywhere so they reach the lookup.
     const req = t
@@ -326,6 +344,8 @@ describe('Tenant isolation', () => {
       `/api/v1/purchases?supplierId=${ids.supplier}`,
       '/api/v1/sales',
       `/api/v1/sales?productId=${ids.product}`,
+      '/api/v1/analytics/reorder-recommendations',
+      '/api/v1/analytics/dashboard',
     ];
     for (const path of lists) {
       const res = await t.http().get(path).set(auth(a)).expect(200);

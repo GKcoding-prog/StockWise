@@ -10,7 +10,7 @@ import { AppThrottlerGuard } from './common/auth/throttler.guard';
 import { CommonModule } from './common/common.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { env } from './config/env';
-import { AnalyticsModule } from './modules/analytics/analytics.controller';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BusinessModule } from './modules/business/business.controller';

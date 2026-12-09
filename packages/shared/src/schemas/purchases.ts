@@ -99,3 +99,16 @@ export const PurchaseListQuerySchema = PaginationQuerySchema.extend({
   to: localDate.optional(),
 });
 export type PurchaseListQuery = z.infer<typeof PurchaseListQuerySchema>;
+
+/**
+ * UC-25. Turns accepted reorder recommendations into one DRAFT purchase per default supplier
+ * (docs/04 §4). Unit costs come from the server (last purchase cost, else average cost).
+ */
+export const PurchasesFromRecommendationsSchema = z.object({
+  lines: z
+    .array(z.object({ productId: z.uuid(), quantity: quantity('positive') }))
+    .min(1)
+    .max(200)
+    .refine(uniqueProducts, { message: 'sw.duplicateProduct' }),
+});
+export type PurchasesFromRecommendationsInput = z.input<typeof PurchasesFromRecommendationsSchema>;
