@@ -14,6 +14,7 @@ import {
   CancelPurchaseSchema,
   CreatePurchaseSchema,
   PurchaseListQuerySchema,
+  PurchasesFromRecommendationsSchema,
   ReceivePurchaseSchema,
   SupplierReturnSchema,
   UpdatePurchaseSchema,
@@ -62,6 +63,16 @@ export class PurchasesController {
     body: Out<typeof CreatePurchaseSchema>,
   ) {
     return this.purchases.create(body);
+  }
+
+  /** UC-25: one DRAFT per default supplier from accepted reorder recommendations. */
+  @Post('from-recommendations')
+  @RequirePermissions('purchases.manage')
+  fromRecommendations(
+    @Body(new ZodPipe(PurchasesFromRecommendationsSchema))
+    body: Out<typeof PurchasesFromRecommendationsSchema>,
+  ) {
+    return this.purchases.createFromRecommendations(body);
   }
 
   @Patch(':id')

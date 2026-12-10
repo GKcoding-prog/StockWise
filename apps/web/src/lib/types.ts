@@ -222,3 +222,47 @@ export interface BusinessProfile {
   phone: string | null;
   settings: { employeeMaxDiscountPercent: number };
 }
+
+export type ReorderConfidence = 'HIGH' | 'MEDIUM' | 'LOW';
+
+/** One product's reorder calculation (docs/04 §3–6); all quantities are decimal strings. */
+export interface ReorderRecommendation {
+  product: { id: string; name: string; sku: string; unit: string; allowFractional: boolean };
+  supplier: Ref | null;
+  method: 'SALES_VELOCITY' | 'MIN_THRESHOLD';
+  confidence: ReorderConfidence;
+  needsReorder: boolean;
+  onHand: string;
+  onOrder: string;
+  inventoryPosition: string;
+  netSold: string;
+  windowDays: number;
+  daysOfHistory: number;
+  saleDays: number;
+  ads: string;
+  leadTimeDays: number;
+  leadTimeSource: 'PRODUCT' | 'SUPPLIER' | 'DEFAULT';
+  safetyStockDays: number;
+  reviewPeriodDays: number;
+  leadTimeDemand: string;
+  safetyStock: string;
+  reorderPoint: string;
+  minStockLevel: string;
+  target: string;
+  targetSource: 'OWNER' | 'COMPUTED' | 'MIN';
+  reorderMultiple: string | null;
+  suggestedQuantity: string;
+  packCount: string | null;
+  positionAfterOrder: string;
+  daysOfCover: string | null;
+  daysOfCoverAfterOrder: string | null;
+}
+
+/** Role-shaped dashboard KPIs (docs/04 §10). */
+export interface DashboardKpis {
+  scope: 'ALL' | 'OWN';
+  today: { count: number; netTotal: string };
+  month: { count: number; netTotal: string };
+  pendingPurchases: { count: number; value?: string } | null;
+  reorderCount: number | null;
+}

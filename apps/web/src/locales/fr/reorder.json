@@ -1,0 +1,55 @@
+{
+  "title": "Réapprovisionnement",
+  "subtitle": "Ce qu’il faut acheter maintenant, calculé à partir de vos ventes réelles.",
+  "draftsHint": "Les bons sont créés en brouillon : vérifiez les prix et les quantités avant de les commander.",
+  "columns": {
+    "product": "Produit",
+    "stock": "En stock",
+    "onOrder": "En commande",
+    "perDay": "Ventes / jour",
+    "cover": "Couverture",
+    "quantity": "À commander"
+  },
+  "coverDays": "{{days}} j",
+  "why": "Pourquoi ?",
+  "hideWhy": "Masquer",
+  "select": "Sélectionner {{name}}",
+  "selectGroup": "Tout sélectionner pour {{name}}",
+  "quantityFor": "Quantité à commander pour {{name}}",
+  "confidence": {
+    "HIGH": "Fiable",
+    "MEDIUM": "Historique limité",
+    "LOW": "Peu d’historique"
+  },
+  "noSupplierGroup": "Sans fournisseur par défaut",
+  "noSupplierHint": "Choisissez un fournisseur par défaut sur la fiche du produit pour pouvoir le commander ici.",
+  "create_one": "Créer {{count}} bon de commande",
+  "create_other": "Créer {{count}} bons de commande",
+  "selected_one": "{{count}} produit sélectionné",
+  "selected_other": "{{count}} produits sélectionnés",
+  "created_one": "{{count}} brouillon créé :",
+  "created_other": "{{count}} brouillons créés :",
+  "emptyTitle": "Rien à commander pour l’instant",
+  "emptyText": "Aucun produit n’est sous son seuil de réapprovisionnement. Revenez après de nouvelles ventes.",
+  "explain": {
+    "velocity": "Vous avez vendu environ {{ads}} par jour sur les {{window}} derniers jours ({{netSold}} au total).",
+    "leadTime": {
+      "SUPPLIER": "Votre fournisseur livre en général en {{days}} jours : il vous faut environ {{demand}} pour couvrir l’attente, plus {{safety}} de marge de sécurité ({{safetyDays}} jours de ventes).",
+      "PRODUCT": "Le délai de livraison réglé pour ce produit est de {{days}} jours : il vous faut environ {{demand}} pour couvrir l’attente, plus {{safety}} de marge de sécurité ({{safetyDays}} jours de ventes).",
+      "DEFAULT": "Sans fournisseur par défaut, on compte un délai de {{days}} jours : il vous faut environ {{demand}} pour couvrir l’attente, plus {{safety}} de marge de sécurité ({{safetyDays}} jours de ventes)."
+    },
+    "position": "Vous avez {{onHand}} en stock et {{onOrder}} en commande. Le seuil de réapprovisionnement est de {{rop}}.",
+    "orderComputed": "Commande suggérée : {{qty}}{{packs}}. Vous seriez à environ {{after}}, soit à peu près {{cover}} jours de ventes.",
+    "orderTarget": "Commande suggérée : {{qty}}{{packs}}, pour atteindre votre stock cible de {{target}}.",
+    "lowHistory": "L’historique est encore trop court pour une estimation fiable ({{days}} jours, ventes sur {{saleDays}} jours) : la suggestion se base sur votre stock minimum.",
+    "lowPosition": "Vous avez {{onHand}} en stock et {{onOrder}} en commande ; votre stock minimum est de {{min}}.",
+    "orderMin": "Commande suggérée : {{qty}}{{packs}}, pour remonter à {{target}}.",
+    "noReorder": "Pas besoin de commander pour l’instant.",
+    "packs": " ({{count}} paquets de {{size}})",
+    "disclaimer": "C’est une estimation basée sur les ventes passées, pas une garantie."
+  },
+  "card": {
+    "title": "Réapprovisionnement",
+    "seeAll": "Voir toutes les suggestions"
+  }
+}

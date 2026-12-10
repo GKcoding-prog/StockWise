@@ -16,5 +16,6 @@
   "idempotencyKey": "Invalid request key. Please try again.",
   "wholeNumber": "Whole numbers only for this product",
   "discountAboveLine": "The discount is larger than the line amount",
-  "tenderedTooLow": "Less than the total to pay"
+  "tenderedTooLow": "Less than the total to pay",
+  "noDefaultSupplier": "Choose a default supplier for this product"
 }

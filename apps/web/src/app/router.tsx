@@ -121,6 +121,15 @@ export const router = createBrowserRouter([
             ],
           },
           {
+            element: <RequirePermission perm="analytics.view" />,
+            children: [
+              {
+                path: 'reorder',
+                ...page(() => import('@/features/reorder/ReorderPage'), 'ReorderPage'),
+              },
+            ],
+          },
+          {
             path: 'settings',
             element: <Navigate to="/settings/profile" replace />,
           },

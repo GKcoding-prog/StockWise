@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  ListRestart,
   Menu,
   Package,
   Receipt,
@@ -26,6 +27,8 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   perm?: PermissionKey;
+  /** Plan feature the item needs (docs/01 D12); hidden on plans without it. */
+  feature?: string;
   end?: boolean;
 }
 
@@ -33,6 +36,7 @@ interface NavItem {
 function useNavItems(): NavItem[] {
   const { t } = useTranslation();
   const can = useCan();
+  const { features } = useMe();
   const items: NavItem[] = [
     {
       to: '/',
@@ -79,6 +83,13 @@ function useNavItems(): NavItem[] {
       perm: 'purchases.view',
     },
     {
+      to: '/reorder',
+      label: t('common:nav.reorder'),
+      icon: ListRestart,
+      perm: 'analytics.view',
+      feature: 'reorderRecommendations',
+    },
+    {
       to: '/suppliers',
       label: t('common:nav.suppliers'),
       icon: Truck,
@@ -86,7 +97,9 @@ function useNavItems(): NavItem[] {
     },
     { to: '/settings', label: t('common:nav.settings'), icon: Settings },
   ];
-  return items.filter((i) => !i.perm || can(i.perm));
+  return items.filter(
+    (i) => (!i.perm || can(i.perm)) && (!i.feature || features.includes(i.feature)),
+  );
 }
 
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {

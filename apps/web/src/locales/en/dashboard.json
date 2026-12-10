@@ -1,11 +1,21 @@
 {
   "greeting": "Hello {{name}}",
-  "subtitle": "Here’s where your stock stands today.",
+  "subtitle": "Here’s how your shop is doing today.",
   "kpi": {
     "products": "Active products",
     "low": "Low stock",
     "out": "Out of stock",
-    "value": "Stock value (average cost)"
+    "value": "Stock value (average cost)",
+    "salesToday": "Today's sales",
+    "mySalesToday": "My sales today",
+    "salesMonth": "This month's sales",
+    "mySalesMonth": "My sales this month",
+    "salesCount_one": "{{count}} sale",
+    "salesCount_other": "{{count}} sales",
+    "pendingPurchases": "Pending purchases",
+    "ordersCount_one": "{{count}} order",
+    "ordersCount_other": "{{count}} orders",
+    "toReorder": "Products to reorder"
   },
   "seeAll": "See all",
   "attention": {

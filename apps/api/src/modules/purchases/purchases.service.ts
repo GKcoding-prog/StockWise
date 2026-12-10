@@ -4,6 +4,7 @@ import type {
   CreatePurchaseSchema,
   PurchaseListQuerySchema,
   PurchaseStatus,
+  PurchasesFromRecommendationsSchema,
   ReceivePurchaseSchema,
   SupplierReturnSchema,
   UpdatePurchaseSchema,
@@ -97,53 +98,133 @@ export class PurchasesService {
   // ── Create / edit / order ────────────────────────────────────────────────────────────
 
   async create(input: z.output<typeof CreatePurchaseSchema>) {
-    const tenant = this.ctx.tenant;
     return this.prisma.$transaction(async (tx) => {
       const supplier = await this.activeSupplier(tx, input.supplierId);
       await this.checkProducts(tx, input.items);
-      const warehouseId = await this.inventory.defaultWarehouseId(tx);
-      const reference = await nextReference(tx, tenant.businessId, 'PURCHASE', tenant.timezone);
-      const lines = this.priceLines(input.items);
+      const purchaseId = await this.insertPurchase(tx, supplier, input.items, input);
+      return this.get(purchaseId, tx);
+    });
+  }
 
-      const now = new Date();
-      const purchase = await tx.purchase.create({
-        data: {
-          businessId: tenant.businessId,
-          reference,
-          supplierId: supplier.id,
-          warehouseId,
-          notes: input.notes,
-          total: sum(lines.map((l) => l.lineTotal)),
-          createdById: tenant.userId,
-          ...(input.markOrdered
-            ? {
-                status: 'ORDERED',
-                orderedAt: now,
-                expectedAt: this.expectedDate(input.expectedAt, supplier.leadTimeDays, now),
-              }
-            : {
-                status: 'DRAFT',
-                expectedAt: input.expectedAt
-                  ? startOfLocalDay(input.expectedAt, tenant.timezone)
-                  : null,
-              }),
+  /**
+   * UC-25: one DRAFT purchase per default supplier from accepted reorder recommendations
+   * (docs/04 §4). Each line is costed at the product's last purchase cost, else its average
+   * cost, else 0, and stays editable on the draft. All drafts are created or none.
+   */
+  async createFromRecommendations(input: z.output<typeof PurchasesFromRecommendationsSchema>) {
+    const { businessId } = this.ctx.tenant;
+    return this.prisma.$transaction(async (tx) => {
+      const warehouseId = await this.inventory.defaultWarehouseId(tx);
+      const ids = input.lines.map((l) => l.productId);
+      const products = await tx.product.findMany({
+        where: { businessId, id: { in: ids }, archivedAt: null },
+        select: {
+          id: true,
+          costPrice: true,
+          defaultSupplier: { select: { id: true, leadTimeDays: true, archivedAt: true } },
+          stockLevels: { where: { warehouseId }, select: { averageCost: true } },
         },
       });
-      await tx.purchaseItem.createMany({
-        data: lines.map((l) => ({
-          businessId: tenant.businessId,
-          purchaseId: purchase.id,
-          ...l,
-        })),
-      });
-      await this.audit.record(tx, {
-        action: 'purchase.create',
-        entityType: 'Purchase',
-        entityId: purchase.id,
-        after: { reference, status: purchase.status, items: input.items },
-      });
-      return this.get(purchase.id, tx);
+      if (products.length !== ids.length) throw AppError.notFound('Product');
+
+      const byId = new Map(products.map((p) => [p.id, p]));
+      const missing = input.lines
+        .map((l, index) => ({ index, product: byId.get(l.productId) }))
+        .filter(({ product }) => !product?.defaultSupplier || product.defaultSupplier.archivedAt);
+      if (missing.length) {
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Every product needs an active default supplier',
+          missing.map(({ index }) => ({
+            path: `lines.${index}.productId`,
+            code: 'custom',
+            message: 'sw.noDefaultSupplier',
+          })),
+        );
+      }
+
+      const groups = new Map<string, { leadTimeDays: number; items: ItemInput[] }>();
+      for (const line of input.lines) {
+        const product = byId.get(line.productId);
+        const supplier = product?.defaultSupplier;
+        if (!product || !supplier) continue; // checked above
+        const cost = product.costPrice ?? product.stockLevels[0]?.averageCost ?? D(0);
+        const group = groups.get(supplier.id) ?? { leadTimeDays: supplier.leadTimeDays, items: [] };
+        group.items.push({
+          productId: line.productId,
+          quantityOrdered: line.quantity,
+          unitCost: roundCost(D(cost)).toFixed(4),
+        });
+        groups.set(supplier.id, group);
+      }
+
+      const created: Awaited<ReturnType<PurchasesService['get']>>[] = [];
+      for (const [supplierId, group] of groups) {
+        await this.checkProducts(tx, group.items);
+        const purchaseId = await this.insertPurchase(
+          tx,
+          { id: supplierId, leadTimeDays: group.leadTimeDays },
+          group.items,
+          { expectedAt: null, notes: null, markOrdered: false },
+          'RECOMMENDATIONS',
+        );
+        created.push(await this.get(purchaseId, tx));
+      }
+      return { data: created };
     });
+  }
+
+  /** Inserts a purchase and its lines with server-side totals; returns its id. */
+  private async insertPurchase(
+    tx: Tx,
+    supplier: { id: string; leadTimeDays: number },
+    items: ItemInput[],
+    opts: Pick<z.output<typeof CreatePurchaseSchema>, 'expectedAt' | 'notes' | 'markOrdered'>,
+    source?: 'RECOMMENDATIONS',
+  ): Promise<string> {
+    const tenant = this.ctx.tenant;
+    const warehouseId = await this.inventory.defaultWarehouseId(tx);
+    const reference = await nextReference(tx, tenant.businessId, 'PURCHASE', tenant.timezone);
+    const lines = this.priceLines(items);
+
+    const now = new Date();
+    const purchase = await tx.purchase.create({
+      data: {
+        businessId: tenant.businessId,
+        reference,
+        supplierId: supplier.id,
+        warehouseId,
+        notes: opts.notes,
+        total: sum(lines.map((l) => l.lineTotal)),
+        createdById: tenant.userId,
+        ...(opts.markOrdered
+          ? {
+              status: 'ORDERED',
+              orderedAt: now,
+              expectedAt: this.expectedDate(opts.expectedAt, supplier.leadTimeDays, now),
+            }
+          : {
+              status: 'DRAFT',
+              expectedAt: opts.expectedAt
+                ? startOfLocalDay(opts.expectedAt, tenant.timezone)
+                : null,
+            }),
+      },
+    });
+    await tx.purchaseItem.createMany({
+      data: lines.map((l) => ({
+        businessId: tenant.businessId,
+        purchaseId: purchase.id,
+        ...l,
+      })),
+    });
+    await this.audit.record(tx, {
+      action: 'purchase.create',
+      entityType: 'Purchase',
+      entityId: purchase.id,
+      after: { reference, status: purchase.status, items, ...(source ? { source } : {}) },
+    });
+    return purchase.id;
   }
 
   async update(id: string, input: z.output<typeof UpdatePurchaseSchema>) {

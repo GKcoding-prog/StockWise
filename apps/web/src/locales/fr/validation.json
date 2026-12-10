@@ -16,5 +16,6 @@
   "idempotencyKey": "Clé de requête invalide. Réessayez.",
   "wholeNumber": "Nombre entier uniquement pour ce produit",
   "discountAboveLine": "La remise dépasse le montant de la ligne",
-  "tenderedTooLow": "Inférieur au total à payer"
+  "tenderedTooLow": "Inférieur au total à payer",
+  "noDefaultSupplier": "Choisissez un fournisseur par défaut pour ce produit"
 }

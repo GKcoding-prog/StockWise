@@ -1,0 +1,55 @@
+{
+  "title": "Reorder",
+  "subtitle": "What to buy now, worked out from your real sales.",
+  "draftsHint": "Orders are created as drafts: check prices and quantities before ordering.",
+  "columns": {
+    "product": "Product",
+    "stock": "In stock",
+    "onOrder": "On order",
+    "perDay": "Sales / day",
+    "cover": "Cover",
+    "quantity": "To order"
+  },
+  "coverDays": "{{days}} d",
+  "why": "Why?",
+  "hideWhy": "Hide",
+  "select": "Select {{name}}",
+  "selectGroup": "Select all for {{name}}",
+  "quantityFor": "Quantity to order for {{name}}",
+  "confidence": {
+    "HIGH": "Reliable",
+    "MEDIUM": "Limited history",
+    "LOW": "Little history"
+  },
+  "noSupplierGroup": "No default supplier",
+  "noSupplierHint": "Choose a default supplier on the product page to order it from here.",
+  "create_one": "Create {{count}} purchase order",
+  "create_other": "Create {{count}} purchase orders",
+  "selected_one": "{{count}} product selected",
+  "selected_other": "{{count}} products selected",
+  "created_one": "{{count}} draft created:",
+  "created_other": "{{count}} drafts created:",
+  "emptyTitle": "Nothing to order right now",
+  "emptyText": "No product is below its reorder point. Check again after more sales.",
+  "explain": {
+    "velocity": "You've sold about {{ads}} a day over the last {{window}} days ({{netSold}} in total).",
+    "leadTime": {
+      "SUPPLIER": "Your supplier usually delivers in {{days}} days, so you need about {{demand}} to cover the wait, plus {{safety}} as a safety buffer ({{safetyDays}} days of sales).",
+      "PRODUCT": "This product's delivery time is set to {{days}} days, so you need about {{demand}} to cover the wait, plus {{safety}} as a safety buffer ({{safetyDays}} days of sales).",
+      "DEFAULT": "With no default supplier, delivery is assumed to take {{days}} days, so you need about {{demand}} to cover the wait, plus {{safety}} as a safety buffer ({{safetyDays}} days of sales)."
+    },
+    "position": "You have {{onHand}} in stock and {{onOrder}} on order. The reorder point is {{rop}}.",
+    "orderComputed": "Suggested order: {{qty}}{{packs}}. That would bring you to about {{after}}, roughly {{cover}} days of sales.",
+    "orderTarget": "Suggested order: {{qty}}{{packs}}, to reach your target stock of {{target}}.",
+    "lowHistory": "There isn't enough history yet for a reliable estimate ({{days}} days, sales on {{saleDays}} days), so this suggestion uses your minimum stock level.",
+    "lowPosition": "You have {{onHand}} in stock and {{onOrder}} on order; your minimum stock is {{min}}.",
+    "orderMin": "Suggested order: {{qty}}{{packs}}, to bring you back to {{target}}.",
+    "noReorder": "No need to order right now.",
+    "packs": " ({{count}} packs of {{size}})",
+    "disclaimer": "This is an estimate based on past sales, not a guarantee."
+  },
+  "card": {
+    "title": "Reorder",
+    "seeAll": "See all suggestions"
+  }
+}

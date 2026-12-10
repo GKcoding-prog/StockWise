@@ -1,5 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ArrowRight, Boxes, PackageX, Wallet } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Boxes,
+  CalendarDays,
+  ClipboardList,
+  ListRestart,
+  PackageX,
+  Receipt,
+  Wallet,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -9,12 +19,14 @@ import { Card, EmptyState, ErrorState, Skeleton, SkeletonRows } from '@/componen
 import { MovementTable } from '@/features/inventory/MovementTable';
 import { useMovements, useStock } from '@/features/inventory/queries';
 import { useProducts } from '@/features/products/queries';
+import { useDashboardKpis } from '@/features/reorder/queries';
 import { api } from '@/lib/api';
 import { useFormat } from '@/lib/format';
 
 function Kpi({
   label,
   value,
+  sub,
   icon,
   to,
   tone = 'stone',
@@ -22,6 +34,7 @@ function Kpi({
 }: {
   label: string;
   value: ReactNode;
+  sub?: ReactNode;
   icon: ReactNode;
   to?: string;
   tone?: 'stone' | 'amber' | 'red';
@@ -40,7 +53,10 @@ function Kpi({
         {loading ? (
           <Skeleton className="mt-1 h-7 w-20" />
         ) : (
-          <p className="mt-0.5 truncate text-2xl font-semibold tabular">{value}</p>
+          <>
+            <p className="mt-0.5 truncate text-2xl font-semibold tabular">{value}</p>
+            {sub && <p className="truncate text-xs text-stone-500">{sub}</p>}
+          </>
         )}
       </div>
     </div>
@@ -49,8 +65,8 @@ function Kpi({
 }
 
 /**
- * Every number comes from a real query; no placeholder statistics (brief §12). Sales KPIs and
- * charts arrive with the sales and analytics modules.
+ * Every number comes from a real query; no placeholder statistics (brief §12). Sales and
+ * purchase KPIs come from /analytics/dashboard (docs/04 §10); charts arrive with Phase 4.
  */
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -68,6 +84,8 @@ export function DashboardPage() {
     enabled: can('products.view_cost'),
   });
   const movements = useMovements({ pageSize: 8 }, can('inventory.view_movements'));
+  const kpis = useDashboardKpis();
+  const k = kpis.data;
 
   const summary = stock.data?.summary;
   const total = summary ? summary.OK + summary.LOW + summary.OUT : 0;
@@ -82,6 +100,61 @@ export function DashboardPage() {
         </h1>
         <p className="mt-1 text-sm text-stone-600">{t('dashboard:subtitle')}</p>
       </div>
+
+      {kpis.isError ? (
+        <Card className="mb-3">
+          <ErrorState error={kpis.error} onRetry={() => void kpis.refetch()} />
+        </Card>
+      ) : (
+        <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi
+            label={t(
+              k?.scope === 'OWN' ? 'dashboard:kpi.mySalesToday' : 'dashboard:kpi.salesToday',
+            )}
+            value={f.money(k?.today.netTotal)}
+            sub={t('dashboard:kpi.salesCount', { count: k?.today.count ?? 0 })}
+            icon={<Receipt className="size-5" />}
+            to={can('sales.create') ? '/sales' : undefined}
+            loading={kpis.isPending}
+          />
+          <Kpi
+            label={t(
+              k?.scope === 'OWN' ? 'dashboard:kpi.mySalesMonth' : 'dashboard:kpi.salesMonth',
+            )}
+            value={f.money(k?.month.netTotal)}
+            sub={t('dashboard:kpi.salesCount', { count: k?.month.count ?? 0 })}
+            icon={<CalendarDays className="size-5" />}
+            loading={kpis.isPending}
+          />
+          {(kpis.isPending || k?.pendingPurchases) && (
+            <Kpi
+              label={t('dashboard:kpi.pendingPurchases')}
+              value={
+                k?.pendingPurchases?.value !== undefined
+                  ? f.money(k.pendingPurchases.value)
+                  : f.number(k?.pendingPurchases?.count ?? 0)
+              }
+              sub={
+                k?.pendingPurchases?.value !== undefined
+                  ? t('dashboard:kpi.ordersCount', { count: k.pendingPurchases.count })
+                  : undefined
+              }
+              icon={<ClipboardList className="size-5" />}
+              to="/purchases?status=ORDERED"
+              loading={kpis.isPending}
+            />
+          )}
+          {k?.reorderCount != null && (
+            <Kpi
+              label={t('dashboard:kpi.toReorder')}
+              value={f.number(k.reorderCount)}
+              icon={<ListRestart className="size-5" />}
+              tone={k.reorderCount > 0 ? 'amber' : 'stone'}
+              to="/reorder"
+            />
+          )}
+        </div>
+      )}
 
       {stock.isError ? (
         <Card>

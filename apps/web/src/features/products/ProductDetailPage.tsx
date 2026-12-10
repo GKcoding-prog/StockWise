@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/States';
 import { AdjustStockDialog, WriteOffDialog } from '@/features/inventory/StockDialogs';
 import { MovementTable } from '@/features/inventory/MovementTable';
+import { ReorderCard } from '@/features/reorder/ReorderCard';
 import { useErrorMessage } from '@/lib/errors';
 import { useFormat } from '@/lib/format';
 import type { ProductDetail } from '@/lib/types';
@@ -144,6 +145,8 @@ function Overview({ product }: { product: ProductDetail }) {
           </dl>
         </Card>
       </div>
+
+      {!product.archivedAt && <ReorderCard productId={product.id} />}
     </div>
   );
 }
