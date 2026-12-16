@@ -346,6 +346,9 @@ describe('Tenant isolation', () => {
       `/api/v1/sales?productId=${ids.product}`,
       '/api/v1/analytics/reorder-recommendations',
       '/api/v1/analytics/dashboard',
+      '/api/v1/reports/sales-performance',
+      '/api/v1/reports/stock-valuation',
+      '/api/v1/reports/inventory-summary',
     ];
     for (const path of lists) {
       const res = await t.http().get(path).set(auth(a)).expect(200);

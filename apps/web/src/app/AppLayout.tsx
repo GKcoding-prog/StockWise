@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  FileBarChart,
   ListRestart,
   Menu,
   Package,
@@ -88,6 +89,12 @@ function useNavItems(): NavItem[] {
       icon: ListRestart,
       perm: 'analytics.view',
       feature: 'reorderRecommendations',
+    },
+    {
+      to: '/reports',
+      label: t('common:nav.reports'),
+      icon: FileBarChart,
+      perm: 'reports.export',
     },
     {
       to: '/suppliers',

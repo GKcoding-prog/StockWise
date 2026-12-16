@@ -18,5 +18,8 @@
   "discountAboveLine": "The discount is larger than the line amount",
   "tenderedTooLow": "Less than the total to pay",
   "noDefaultSupplier": "Choose a default supplier for this product",
-  "supplierRequired": "Choose a supplier"
+  "supplierRequired": "Choose a supplier",
+  "dateOrder": "The end date must be after the start date",
+  "rangeTooLong": "Choose a period of one year or less",
+  "dateInFuture": "Choose a past date"
 }
