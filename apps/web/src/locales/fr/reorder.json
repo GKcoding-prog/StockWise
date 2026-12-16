@@ -39,6 +39,7 @@
       "DEFAULT": "Sans fournisseur par défaut, on compte un délai de {{days}} jours : il vous faut environ {{demand}} pour couvrir l’attente, plus {{safety}} de marge de sécurité ({{safetyDays}} jours de ventes)."
     },
     "position": "Vous avez {{onHand}} en stock et {{onOrder}} en commande. Le seuil de réapprovisionnement est de {{rop}}.",
+    "positionMin": "Vous avez {{onHand}} en stock et {{onOrder}} en commande. Vos ventes seules demanderaient un seuil de {{sales}}, mais votre stock minimum est de {{min}} : c’est lui qui compte.",
     "orderComputed": "Commande suggérée : {{qty}}{{packs}}. Vous seriez à environ {{after}}, soit à peu près {{cover}} jours de ventes.",
     "orderTarget": "Commande suggérée : {{qty}}{{packs}}, pour atteindre votre stock cible de {{target}}.",
     "lowHistory": "L’historique est encore trop court pour une estimation fiable ({{days}} jours, ventes sur {{saleDays}} jours) : la suggestion se base sur votre stock minimum.",

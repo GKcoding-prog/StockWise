@@ -4,6 +4,7 @@ import {
   ArchiveRestore,
   PackageMinus,
   Pencil,
+  ShoppingCart,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -23,6 +24,7 @@ import {
   SkeletonRows,
 } from '@/components/ui/States';
 import { AdjustStockDialog, WriteOffDialog } from '@/features/inventory/StockDialogs';
+import { OrderProductDialog } from '@/features/purchases/OrderProductDialog';
 import { MovementTable } from '@/features/inventory/MovementTable';
 import { ReorderCard } from '@/features/reorder/ReorderCard';
 import { useErrorMessage } from '@/lib/errors';
@@ -184,7 +186,9 @@ export function ProductDetailPage() {
   const archive = useArchiveProduct(id!);
   const errorMessage = useErrorMessage();
   const [tab, setTab] = useState<Tab>('overview');
-  const [dialog, setDialog] = useState<'edit' | 'adjust' | 'writeOff' | 'archive' | null>(null);
+  const [dialog, setDialog] = useState<'order' | 'edit' | 'adjust' | 'writeOff' | 'archive' | null>(
+    null,
+  );
 
   const back = (
     <Link
@@ -232,6 +236,14 @@ export function ProductDetailPage() {
         actions={
           !archived && (
             <>
+              <Can perm="purchases.manage">
+                <Button
+                  icon={<ShoppingCart className="size-4" />}
+                  onClick={() => setDialog('order')}
+                >
+                  {t('purchases:orderProduct.action')}
+                </Button>
+              </Can>
               <Can perm="inventory.adjust">
                 <Button
                   variant="secondary"
@@ -304,6 +316,13 @@ export function ProductDetailPage() {
         onClose={() => setDialog(null)}
         product={product}
       />
+      {can('purchases.manage') && (
+        <OrderProductDialog
+          open={dialog === 'order'}
+          onClose={() => setDialog(null)}
+          product={product}
+        />
+      )}
       <AdjustStockDialog
         open={dialog === 'adjust'}
         onClose={() => setDialog(null)}

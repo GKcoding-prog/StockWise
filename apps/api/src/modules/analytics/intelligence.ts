@@ -12,6 +12,8 @@ export type Confidence = 'HIGH' | 'MEDIUM' | 'LOW';
 export type ReorderMethod = 'SALES_VELOCITY' | 'MIN_THRESHOLD';
 /** Where the target stock came from: the owner's target, the formula, or the minimum. */
 export type TargetSource = 'OWNER' | 'COMPUTED' | 'MIN';
+/** What set the reorder point: sales (ADS × L + SS) or the owner's minimum stock level. */
+export type ReorderPointSource = 'SALES' | 'MIN';
 
 /** Whole days since the product's first stock movement; 0 if it has none (docs/04 §2). */
 export function daysOfHistory(firstMovementAt: Date | null, now: Date): number {
@@ -64,7 +66,10 @@ export interface ReorderResult {
   ads: Decimal;
   inventoryPosition: Decimal;
   safetyStock: Decimal;
+  /** ADS × L + SS, before the minimum floor; null when there's too little history. */
+  salesReorderPoint: Decimal | null;
   reorderPoint: Decimal;
+  reorderPointSource: ReorderPointSource;
   target: Decimal;
   targetSource: TargetSource;
   rawQuantity: Decimal;
@@ -86,15 +91,20 @@ export function roundUpToPack(quantity: Decimal, pack: Decimal | null): Decimal 
 /**
  * Reorder point, target and suggested quantity (docs/04 §3–4).
  * Uses the inventory position (on hand + on order), so stock already on its way counts.
+ * The owner's minimum stock level is a floor: sales can raise the reorder point above it,
+ * never lower it below (docs/04 §3, "minimum as a floor").
  */
 export function computeReorder(input: ReorderInput, params: ReorderParams): ReorderResult {
   const ip = input.onHand.plus(input.onOrder);
   const ads = averageDailySales(input.netSold, params.windowDays, input.daysOfHistory);
   const confidence = confidenceLevel(input.daysOfHistory, input.saleDays);
 
+  const min = input.minStockLevel;
   let method: ReorderMethod;
   let safetyStock: Decimal;
+  let salesReorderPoint: Decimal | null;
   let reorderPoint: Decimal;
+  let reorderPointSource: ReorderPointSource;
   let target: Decimal;
   let targetSource: TargetSource;
 
@@ -102,17 +112,27 @@ export function computeReorder(input: ReorderInput, params: ReorderParams): Reor
     // Not enough history for a velocity-based ROP: fall back to the owner's own thresholds.
     method = 'MIN_THRESHOLD';
     safetyStock = ZERO;
-    reorderPoint = input.minStockLevel;
-    target = input.targetStockLevel ?? input.minStockLevel;
+    salesReorderPoint = null;
+    reorderPoint = min;
+    reorderPointSource = 'MIN';
+    target = input.targetStockLevel ?? min;
     targetSource = input.targetStockLevel ? 'OWNER' : 'MIN';
   } else {
     method = 'SALES_VELOCITY';
     safetyStock = ads.times(params.safetyStockDays);
-    reorderPoint = ads.times(input.leadTimeDays).plus(safetyStock);
-    target =
-      input.targetStockLevel ??
-      ads.times(input.leadTimeDays + params.reviewPeriodDays).plus(safetyStock);
+    salesReorderPoint = ads.times(input.leadTimeDays).plus(safetyStock);
+    reorderPointSource = min.gt(salesReorderPoint) ? 'MIN' : 'SALES';
+    reorderPoint = reorderPointSource === 'MIN' ? min : salesReorderPoint;
+    // ROP + one review period of sales. Equals ADS × (L + R) + SS when the minimum doesn't
+    // bind, and brings stock back above the minimum when it does.
+    const computed = reorderPoint.plus(ads.times(params.reviewPeriodDays));
+    target = input.targetStockLevel ? D(input.targetStockLevel) : computed;
     targetSource = input.targetStockLevel ? 'OWNER' : 'COMPUTED';
+    // An owner target below the reorder point would never order anything: lift it.
+    if (target.lt(reorderPoint)) {
+      target = computed;
+      targetSource = 'COMPUTED';
+    }
   }
 
   const rawQuantity = D(target).minus(ip);
@@ -125,7 +145,9 @@ export function computeReorder(input: ReorderInput, params: ReorderParams): Reor
     ads,
     inventoryPosition: ip,
     safetyStock,
+    salesReorderPoint,
     reorderPoint,
+    reorderPointSource,
     target,
     targetSource,
     rawQuantity: rawQuantity.gt(0) ? rawQuantity : ZERO,

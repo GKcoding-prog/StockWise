@@ -109,5 +109,15 @@
     "overdue": "Overdue"
   },
   "supplierHistory": "Purchases",
-  "noSupplierPurchases": "No purchases from this supplier yet."
+  "noSupplierPurchases": "No purchases from this supplier yet.",
+  "orderProduct": {
+    "action": "Order",
+    "title": "Order: {{name}}",
+    "intro": "Creates a purchase order for this product. For several products at once, use Purchases or Reorder.",
+    "stock": "In stock: {{onHand}} · Minimum stock: {{min}}",
+    "suggestion": "Suggested from your sales: {{qty}}",
+    "orderNow": "Order now",
+    "noSuppliers": "No suppliers yet.",
+    "addSupplier": "Add a supplier"
+  }
 }

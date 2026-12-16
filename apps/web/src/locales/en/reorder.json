@@ -39,6 +39,7 @@
       "DEFAULT": "With no default supplier, delivery is assumed to take {{days}} days, so you need about {{demand}} to cover the wait, plus {{safety}} as a safety buffer ({{safetyDays}} days of sales)."
     },
     "position": "You have {{onHand}} in stock and {{onOrder}} on order. The reorder point is {{rop}}.",
+    "positionMin": "You have {{onHand}} in stock and {{onOrder}} on order. Sales alone would put the reorder point at {{sales}}, but your minimum stock is {{min}}, so that's what counts.",
     "orderComputed": "Suggested order: {{qty}}{{packs}}. That would bring you to about {{after}}, roughly {{cover}} days of sales.",
     "orderTarget": "Suggested order: {{qty}}{{packs}}, to reach your target stock of {{target}}.",
     "lowHistory": "There isn't enough history yet for a reliable estimate ({{days}} days, sales on {{saleDays}} days), so this suggestion uses your minimum stock level.",

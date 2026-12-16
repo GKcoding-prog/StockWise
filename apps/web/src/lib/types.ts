@@ -246,7 +246,10 @@ export interface ReorderRecommendation {
   reviewPeriodDays: number;
   leadTimeDemand: string;
   safetyStock: string;
+  /** ADS × L + SS before the minimum floor; null with too little history. */
+  salesReorderPoint: string | null;
   reorderPoint: string;
+  reorderPointSource: 'SALES' | 'MIN';
   minStockLevel: string;
   target: string;
   targetSource: 'OWNER' | 'COMPUTED' | 'MIN';

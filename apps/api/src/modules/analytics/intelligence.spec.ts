@@ -97,6 +97,7 @@ describe('computeReorder (docs/04 §3–4)', () => {
     expect(r.ads.toString()).toBe('8');
     expect(r.safetyStock.toString()).toBe('24');
     expect(r.reorderPoint.toString()).toBe('64');
+    expect(r.reorderPointSource).toBe('SALES');
     expect(r.inventoryPosition.toString()).toBe('50');
     expect(r.needsReorder).toBe(true);
     expect(r.target.toString()).toBe('176');
@@ -111,6 +112,48 @@ describe('computeReorder (docs/04 §3–4)', () => {
     expect(r.inventoryPosition.toString()).toBe('150');
     expect(r.needsReorder).toBe(false);
     expect(r.suggestedQuantity.toString()).toBe('0');
+  });
+
+  it('never lets sales lower the reorder point below the minimum stock level', () => {
+    // Soap: minimum 20, 15 in stock, sells 1 a day, delivered in 5 days.
+    // Sales alone say 1 × 5 + 3 = 8, so 15 would look fine. The minimum wins.
+    const r = computeReorder(
+      {
+        ...sugar,
+        onHand: D(15),
+        netSold: D(30),
+        saleDays: 20,
+        minStockLevel: D(20),
+        reorderMultiple: null,
+      },
+      params,
+    );
+    expect(r.method).toBe('SALES_VELOCITY');
+    expect(r.salesReorderPoint?.toString()).toBe('8');
+    expect(r.reorderPoint.toString()).toBe('20');
+    expect(r.reorderPointSource).toBe('MIN');
+    expect(r.needsReorder).toBe(true);
+    // Back above the minimum: 20 + 14 days × 1 = 34; 34 − 15 = 19.
+    expect(r.target.toString()).toBe('34');
+    expect(r.suggestedQuantity.toString()).toBe('19');
+  });
+
+  it('orders even for a slow seller sitting below its minimum', () => {
+    // 6 sold in 30 days (0.2 a day): the old formula's target (4.4) was under the stock.
+    const r = computeReorder(
+      { ...sugar, onHand: D(12), netSold: D(6), saleDays: 5, reorderMultiple: null },
+      params,
+    );
+    expect(r.reorderPointSource).toBe('MIN');
+    expect(r.needsReorder).toBe(true);
+    // 20 + 14 × 0.2 = 22.8; 22.8 − 12 = 10.8 → 11.
+    expect(r.suggestedQuantity.toString()).toBe('11');
+  });
+
+  it('lifts an owner target that sits below the reorder point', () => {
+    const r = computeReorder({ ...sugar, targetStockLevel: D(30) }, params);
+    expect(r.targetSource).toBe('COMPUTED');
+    expect(r.target.toString()).toBe('176');
   });
 
   it("uses the owner's target stock when set", () => {

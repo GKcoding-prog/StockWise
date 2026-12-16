@@ -17,5 +17,6 @@
   "wholeNumber": "Nombre entier uniquement pour ce produit",
   "discountAboveLine": "La remise dépasse le montant de la ligne",
   "tenderedTooLow": "Inférieur au total à payer",
-  "noDefaultSupplier": "Choisissez un fournisseur par défaut pour ce produit"
+  "noDefaultSupplier": "Choisissez un fournisseur par défaut pour ce produit",
+  "supplierRequired": "Choisissez un fournisseur"
 }

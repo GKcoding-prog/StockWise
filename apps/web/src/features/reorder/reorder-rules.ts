@@ -43,6 +43,7 @@ export type ExplanationPart =
   | 'velocity'
   | 'leadTime'
   | 'position'
+  | 'positionMin'
   | 'orderComputed'
   | 'orderTarget'
   | 'lowHistory'
@@ -63,5 +64,6 @@ export function explanationParts(rec: ReorderRecommendation): ExplanationPart[] 
     : rec.targetSource === 'OWNER'
       ? 'orderTarget'
       : 'orderComputed';
-  return ['velocity', 'leadTime', 'position', order];
+  const position: ExplanationPart = rec.reorderPointSource === 'MIN' ? 'positionMin' : 'position';
+  return ['velocity', 'leadTime', position, order];
 }

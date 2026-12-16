@@ -135,7 +135,9 @@ describe('Analytics', () => {
         leadTimeSource: 'SUPPLIER',
         leadTimeDemand: '40.000',
         safetyStock: '24.000',
+        salesReorderPoint: '64.000',
         reorderPoint: '64.000',
+        reorderPointSource: 'SALES',
         target: '176.000',
         targetSource: 'COMPUTED',
         suggestedQuantity: '150.000',
@@ -160,6 +162,37 @@ describe('Analytics', () => {
         leadTimeDays: 10,
         reorderPoint: '104.000',
         suggestedQuantity: '175.000',
+      });
+    });
+
+    it('recommends a product under its minimum even when sales alone say it is fine', async () => {
+      // 15 in stock, minimum 20, sells 1 a day, 5-day supplier: sales alone give a ROP of 8.
+      const slow = await createProduct(t, owner, {
+        name: 'Allumettes',
+        sellingPrice: '200',
+        costPrice: '150',
+        openingQuantity: '15',
+        openingUnitCost: '150',
+        minStockLevel: '20',
+        defaultSupplierId: supplierId,
+      });
+      await pastMovement(slow.id, 'OPENING_BALANCE', 100, 60);
+      for (let day = 1; day <= 15; day++) await pastMovement(slow.id, 'SALE', -2, day * 2 - 1);
+
+      const res = await t
+        .http()
+        .get('/api/v1/analytics/reorder-recommendations')
+        .set(auth(owner))
+        .expect(200);
+      const rec = res.body.data.find((r: { product: { id: string } }) => r.product.id === slow.id);
+      expect(rec).toMatchObject({
+        method: 'SALES_VELOCITY',
+        ads: '1.000',
+        salesReorderPoint: '8.000',
+        reorderPoint: '20.000',
+        reorderPointSource: 'MIN',
+        target: '34.000',
+        suggestedQuantity: '19.000',
       });
     });
 
@@ -295,7 +328,8 @@ describe('Analytics', () => {
         today: { count: 1, netTotal: '3000.00' },
         month: { count: 1, netTotal: '3000.00' },
         pendingPurchases: { count: 1, value: '250000.00' },
-        reorderCount: 1,
+        // Savon (draft only, not on order) and Allumettes (under its minimum).
+        reorderCount: 2,
       });
     });
 

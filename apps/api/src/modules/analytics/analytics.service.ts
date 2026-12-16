@@ -183,7 +183,10 @@ export class AnalyticsService {
       /** ADS × L: what sells while waiting for delivery (the "to cover the wait" figure). */
       leadTimeDemand: q(r.ads.times(leadTimeDays)),
       safetyStock: q(r.safetyStock),
+      salesReorderPoint: r.salesReorderPoint ? q(r.salesReorderPoint) : null,
       reorderPoint: q(r.reorderPoint),
+      /** SALES, or MIN when the owner's minimum is higher than what sales alone call for. */
+      reorderPointSource: r.reorderPointSource,
       minStockLevel: q(D(row.minStockLevel)),
       target: q(r.target),
       targetSource: r.targetSource,
