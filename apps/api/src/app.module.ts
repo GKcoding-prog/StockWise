@@ -11,6 +11,7 @@ import { CommonModule } from './common/common.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { env } from './config/env';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BusinessModule } from './modules/business/business.controller';
@@ -61,6 +62,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PurchasesModule,
     SalesModule,
     AnalyticsModule,
+    ReportsModule,
   ],
   providers: [
     // Order matters: rate limit → authenticate → load tenant → check permissions (docs/01 §6).

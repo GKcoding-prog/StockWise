@@ -269,3 +269,97 @@ export interface DashboardKpis {
   pendingPurchases: { count: number; value?: string } | null;
   reorderCount: number | null;
 }
+
+/** GET /reports/sales-performance (docs/05 §4.13). Cost fields only with products.view_cost. */
+export interface SalesReport {
+  type: 'sales-performance';
+  from: string;
+  to: string;
+  groupBy: 'day' | 'week' | 'month';
+  currency: string;
+  withCost: boolean;
+  summary: {
+    salesCount: number;
+    voidedCount: number;
+    grossTotal: string;
+    discountTotal: string;
+    returnedTotal: string;
+    netTotal: string;
+    averageSale: string;
+    cost?: string;
+    margin?: string;
+    marginPercent?: string | null;
+  };
+  byPeriod: {
+    start: string;
+    salesCount: number;
+    grossTotal: string;
+    returnedTotal: string;
+    netTotal: string;
+    margin?: string;
+  }[];
+  byPaymentMethod: {
+    method: string;
+    salesCount: number;
+    netTotal: string;
+    sharePercent: string | null;
+  }[];
+  bySeller: { user: Ref; salesCount: number; netTotal: string; sharePercent: string | null }[];
+  byCategory: {
+    category: Ref | null;
+    netRevenue: string;
+    cost?: string;
+    margin?: string;
+    marginPercent?: string | null;
+  }[];
+  products: {
+    product: { id: string; name: string; sku: string; unit: string };
+    quantity: string;
+    netRevenue: string;
+    cost?: string;
+    margin?: string;
+    marginPercent?: string | null;
+  }[];
+}
+
+/** GET /reports/stock-valuation. */
+export interface StockValuationReport {
+  type: 'stock-valuation';
+  asOf: string | null;
+  totalValue: string;
+  productCount: number;
+  byCategory: {
+    category: Ref | null;
+    productCount: number;
+    value: string;
+    sharePercent: string | null;
+  }[];
+  products: {
+    product: { id: string; name: string; sku: string; unit: string };
+    category: Ref | null;
+    quantity: string;
+    averageCost: string | null;
+    value: string;
+  }[];
+}
+
+/** Stock status as the inventory report spells it (docs/04 §1). */
+export type ReportStockStatus = 'OUT_OF_STOCK' | 'LOW_STOCK' | 'OK';
+
+/** GET /reports/inventory-summary. */
+export interface InventorySummaryReport {
+  type: 'inventory-summary';
+  withCost: boolean;
+  productCount: number;
+  outOfStockCount: number;
+  lowStockCount: number;
+  totalValue?: string;
+  products: {
+    product: { id: string; name: string; sku: string; unit: string };
+    categoryName: string | null;
+    onHand: string;
+    minStockLevel: string;
+    status: ReportStockStatus;
+    value?: string;
+  }[];
+}

@@ -1,0 +1,124 @@
+{
+  "title": "Rapports",
+  "subtitle": "Vos ventes et votre stock en chiffres, à consulter ici ou à télécharger.",
+  "tabs": {
+    "sales": "Ventes",
+    "valuation": "Valorisation du stock",
+    "inventory": "État du stock"
+  },
+  "download": {
+    "pdf": "PDF",
+    "csv": "CSV (Excel)"
+  },
+  "filters": {
+    "period": "Période",
+    "from": "Du",
+    "to": "Au",
+    "groupBy": "Regrouper par"
+  },
+  "presets": {
+    "today": "Aujourd’hui",
+    "last7": "7 derniers jours",
+    "thisWeek": "Cette semaine",
+    "thisMonth": "Ce mois-ci",
+    "lastMonth": "Le mois dernier",
+    "last30": "30 derniers jours",
+    "custom": "Personnalisée"
+  },
+  "grouping": {
+    "day": "Jour",
+    "week": "Semaine",
+    "month": "Mois"
+  },
+  "total": "Total",
+  "empty": "Aucune vente sur cette période.",
+  "noCategory": "Sans catégorie",
+  "sales": {
+    "kpi": {
+      "net": "Ventes nettes",
+      "salesCount_one": "{{count}} vente",
+      "salesCount_other": "{{count}} ventes",
+      "basket": "Panier moyen",
+      "margin": "Marge brute",
+      "marginRate": "Taux de marge : {{rate}}",
+      "discounts": "Remises",
+      "returns": "Retours",
+      "voided_one": "{{count}} vente annulée",
+      "voided_other": "{{count}} ventes annulées"
+    },
+    "chart": "Ventes nettes par période",
+    "weekOf": "Sem. du {{date}}",
+    "byPeriod": "Détail par période",
+    "byPayment": "Par moyen de paiement",
+    "bySeller": "Par vendeur",
+    "byCategory": "Par catégorie",
+    "topProducts": "Les {{count}} produits qui rapportent le plus",
+    "allProducts": "Tous les produits vendus",
+    "showAll": "Voir les {{count}} produits",
+    "showTop": "Ne montrer que les {{count}} premiers",
+    "col": {
+      "period": "Période",
+      "count": "Ventes",
+      "gross": "Brut",
+      "returns": "Retours",
+      "net": "Net",
+      "margin": "Marge",
+      "marginPct": "Marge %",
+      "method": "Moyen",
+      "share": "Part",
+      "seller": "Vendeur",
+      "category": "Catégorie",
+      "product": "Produit",
+      "quantity": "Qté nette",
+      "revenue": "Chiffre net"
+    },
+    "noteReturns": "Les retours sont comptés à la date de la vente d’origine ; les ventes annulées sont exclues.",
+    "noteMargin": "Marge = chiffre net − coût des articles vendus, au coût moyen du moment de la vente."
+  },
+  "valuation": {
+    "asOf": "Valeur au",
+    "now": "Maintenant",
+    "total": "Valeur du stock",
+    "products": "Produits en stock",
+    "byCategory": "Par catégorie",
+    "byProduct": "Par produit",
+    "empty": "Aucun produit en stock à cette date.",
+    "note": "Valorisation au coût moyen pondéré (CMP), calculée à partir du journal des mouvements.",
+    "col": {
+      "category": "Catégorie",
+      "products": "Produits",
+      "value": "Valeur",
+      "share": "Part",
+      "product": "Produit",
+      "quantity": "Quantité",
+      "avgCost": "Coût moyen"
+    }
+  },
+  "inventory": {
+    "title": "Produits",
+    "filter": "Filtrer par état",
+    "filters": {
+      "ALL": "Tous",
+      "OUT_OF_STOCK": "En rupture",
+      "LOW_STOCK": "Stock bas"
+    },
+    "products": "Produits",
+    "out": "En rupture",
+    "low": "Stock bas",
+    "value": "Valeur du stock",
+    "empty": "Aucun produit dans cette liste.",
+    "status": {
+      "OUT_OF_STOCK": "Rupture",
+      "LOW_STOCK": "Bas",
+      "OK": "OK"
+    },
+    "col": {
+      "product": "Produit",
+      "category": "Catégorie",
+      "onHand": "En stock",
+      "min": "Minimum",
+      "status": "État",
+      "value": "Valeur"
+    }
+  }
+}

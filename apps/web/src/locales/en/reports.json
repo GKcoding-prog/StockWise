@@ -1,0 +1,124 @@
+{
+  "title": "Reports",
+  "subtitle": "Your sales and stock in numbers, to read here or download.",
+  "tabs": {
+    "sales": "Sales",
+    "valuation": "Stock valuation",
+    "inventory": "Inventory summary"
+  },
+  "download": {
+    "pdf": "PDF",
+    "csv": "CSV (Excel)"
+  },
+  "filters": {
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "groupBy": "Group by"
+  },
+  "presets": {
+    "today": "Today",
+    "last7": "Last 7 days",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "last30": "Last 30 days",
+    "custom": "Custom"
+  },
+  "grouping": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
+  },
+  "total": "Total",
+  "empty": "No sales in this period.",
+  "noCategory": "No category",
+  "sales": {
+    "kpi": {
+      "net": "Net sales",
+      "salesCount_one": "{{count}} sale",
+      "salesCount_other": "{{count}} sales",
+      "basket": "Average sale",
+      "margin": "Gross margin",
+      "marginRate": "Margin rate: {{rate}}",
+      "discounts": "Discounts",
+      "returns": "Returns",
+      "voided_one": "{{count}} voided sale",
+      "voided_other": "{{count}} voided sales"
+    },
+    "chart": "Net sales by period",
+    "weekOf": "Week of {{date}}",
+    "byPeriod": "By period",
+    "byPayment": "By payment method",
+    "bySeller": "By seller",
+    "byCategory": "By category",
+    "topProducts": "Top {{count}} products by revenue",
+    "allProducts": "All products sold",
+    "showAll": "Show all {{count}} products",
+    "showTop": "Show only the top {{count}}",
+    "col": {
+      "period": "Period",
+      "count": "Sales",
+      "gross": "Gross",
+      "returns": "Returns",
+      "net": "Net",
+      "margin": "Margin",
+      "marginPct": "Margin %",
+      "method": "Method",
+      "share": "Share",
+      "seller": "Seller",
+      "category": "Category",
+      "product": "Product",
+      "quantity": "Net qty",
+      "revenue": "Net revenue"
+    },
+    "noteReturns": "Returns count on the date of the original sale; voided sales are excluded.",
+    "noteMargin": "Margin = net revenue − cost of goods sold, at the average cost when sold."
+  },
+  "valuation": {
+    "asOf": "Value as of",
+    "now": "Now",
+    "total": "Stock value",
+    "products": "Products in stock",
+    "byCategory": "By category",
+    "byProduct": "By product",
+    "empty": "No products in stock on that date.",
+    "note": "Valued at weighted average cost (WAC), from the movement ledger.",
+    "col": {
+      "category": "Category",
+      "products": "Products",
+      "value": "Value",
+      "share": "Share",
+      "product": "Product",
+      "quantity": "Quantity",
+      "avgCost": "Average cost"
+    }
+  },
+  "inventory": {
+    "title": "Products",
+    "filter": "Filter by status",
+    "filters": {
+      "ALL": "All",
+      "OUT_OF_STOCK": "Out of stock",
+      "LOW_STOCK": "Low stock"
+    },
+    "products": "Products",
+    "out": "Out of stock",
+    "low": "Low stock",
+    "value": "Stock value",
+    "empty": "No products in this list.",
+    "status": {
+      "OUT_OF_STOCK": "Out",
+      "LOW_STOCK": "Low",
+      "OK": "OK"
+    },
+    "col": {
+      "product": "Product",
+      "category": "Category",
+      "onHand": "On hand",
+      "min": "Minimum",
+      "status": "Status",
+      "value": "Value"
+    }
+  }
+}

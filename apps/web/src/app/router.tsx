@@ -121,6 +121,15 @@ export const router = createBrowserRouter([
             ],
           },
           {
+            element: <RequirePermission perm="reports.export" />,
+            children: [
+              {
+                path: 'reports',
+                ...page(() => import('@/features/reports/ReportsPage'), 'ReportsPage'),
+              },
+            ],
+          },
+          {
             element: <RequirePermission perm="analytics.view" />,
             children: [
               {

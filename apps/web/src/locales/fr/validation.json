@@ -18,5 +18,8 @@
   "discountAboveLine": "La remise dépasse le montant de la ligne",
   "tenderedTooLow": "Inférieur au total à payer",
   "noDefaultSupplier": "Choisissez un fournisseur par défaut pour ce produit",
-  "supplierRequired": "Choisissez un fournisseur"
+  "supplierRequired": "Choisissez un fournisseur",
+  "dateOrder": "La date de fin doit être après la date de début",
+  "rangeTooLong": "Choisissez une période d’un an au maximum",
+  "dateInFuture": "Choisissez une date passée"
 }

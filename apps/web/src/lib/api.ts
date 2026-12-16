@@ -97,8 +97,8 @@ async function toError(res: Response): Promise<ApiError> {
   }
 }
 
-/** JSON request with one transparent refresh-and-retry on an expired access token. */
-export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** Sends a request with one transparent refresh-and-retry on an expired access token. */
+async function request(path: string, opts: RequestOptions): Promise<Response> {
   let res = await send(path, opts);
   if (res.status === 401 && accessToken) {
     const error = await toError(res);
@@ -110,8 +110,25 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
     }
   }
   if (!res.ok) throw await toError(res);
+  return res;
+}
+
+/** JSON request. */
+export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const res = await request(path, opts);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** A file download (PDF, CSV): the bytes and the name the server gave them. */
+export async function apiDownload(
+  path: string,
+  query?: Query,
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await request(path, { query });
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'stockwise-report';
+  return { blob: await res.blob(), filename };
 }
 
 export interface Paginated<T> {

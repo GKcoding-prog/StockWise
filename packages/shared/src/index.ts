@@ -10,3 +10,4 @@ export * from './schemas/catalogue';
 export * from './schemas/inventory';
 export * from './schemas/purchases';
 export * from './schemas/sales';
+export * from './schemas/reports';
