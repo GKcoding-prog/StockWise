@@ -17,5 +17,6 @@
   "wholeNumber": "Whole numbers only for this product",
   "discountAboveLine": "The discount is larger than the line amount",
   "tenderedTooLow": "Less than the total to pay",
-  "noDefaultSupplier": "Choose a default supplier for this product"
+  "noDefaultSupplier": "Choose a default supplier for this product",
+  "supplierRequired": "Choose a supplier"
 }

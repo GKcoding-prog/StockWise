@@ -23,7 +23,9 @@ const sugar: ReorderRecommendation = {
   reviewPeriodDays: 14,
   leadTimeDemand: '40.000',
   safetyStock: '24.000',
+  salesReorderPoint: '64.000',
   reorderPoint: '64.000',
+  reorderPointSource: 'SALES',
   minStockLevel: '20.000',
   target: '176.000',
   targetSource: 'COMPUTED',
@@ -76,6 +78,10 @@ describe('quantityError', () => {
 describe('explanationParts', () => {
   it('explains a velocity-based recommendation like docs/04 §6', () => {
     expect(explanationParts(sugar)).toEqual(['velocity', 'leadTime', 'position', 'orderComputed']);
+  });
+
+  it('says when the minimum stock level set the reorder point', () => {
+    expect(explanationParts(rec({ reorderPointSource: 'MIN' }))).toContain('positionMin');
   });
 
   it("mentions the owner's target when it was used", () => {

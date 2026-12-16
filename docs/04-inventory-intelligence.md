@@ -58,11 +58,14 @@ The dashboard and product page also show velocity over 7 / 30 / 90 days, so tren
 
 ## 3. Reorder point (brief H.2)
 
-As specified in the brief:
+As specified in the brief, with the owner's minimum as a floor:
 
 ```
-ROP = ADS × L + SS
+ROP_sales = ADS × L + SS
+ROP       = max(ROP_sales, MIN)      -- sales can raise the reorder point, never lower it below MIN
 ```
+
+**Why the floor (v0.2, Dec 2026):** the first version used `ROP_sales` alone once a product had enough history. A slow seller then never showed up, even sitting under the minimum its owner had set: soap with `MIN = 20`, 15 in stock, 1 sale a day and a 5-day supplier gives `ROP_sales = 1 × 5 + 3 = 8`, so 15 looked fine. The owner's threshold is a business decision, so the system respects it and adds sales intelligence on top. The UI says which one set the reorder point (`reorderPointSource = SALES | MIN`).
 
 **Safety stock, v1 (simple and explainable):**
 
@@ -83,11 +86,13 @@ The UI shows which method was used.
 ## 4. Reorder quantity (brief H.3)
 
 ```
-target   = product.targetStockLevel                       -- if the owner set one
-           ?? ADS × (L + R) + SS                          -- otherwise: cover lead time + review period + buffer
+target   = product.targetStockLevel                       -- if the owner set one (and it is ≥ ROP)
+           ?? ROP + ADS × R                               -- otherwise: reorder point + one review period of sales
 rawQty   = max(0, target − IP)
 qty      = reorderMultiple ? ceil(rawQty / reorderMultiple) × reorderMultiple : ceil(rawQty)
 ```
+
+When the minimum doesn't bind, `ROP + ADS × R = ADS × (L + R) + SS`: the same number as before. When it binds, the order brings stock back **above** the minimum, not just up to it. An owner target below the reorder point would never order anything, so it is replaced by the computed target.
 
 Recommendations are grouped by default supplier, so an owner can turn them into a draft purchase in one click (`POST /purchases/from-recommendations`).
 

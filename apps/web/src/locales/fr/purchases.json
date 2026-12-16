@@ -109,5 +109,15 @@
     "overdue": "En retard"
   },
   "supplierHistory": "Achats",
-  "noSupplierPurchases": "Aucun achat chez ce fournisseur."
+  "noSupplierPurchases": "Aucun achat chez ce fournisseur.",
+  "orderProduct": {
+    "action": "Commander",
+    "title": "Commander : {{name}}",
+    "intro": "Crée un bon de commande pour ce produit. Pour plusieurs produits à la fois, passez par Achats ou Réapprovisionnement.",
+    "stock": "En stock : {{onHand}} · Stock minimum : {{min}}",
+    "suggestion": "Suggestion d’après vos ventes : {{qty}}",
+    "orderNow": "Commander maintenant",
+    "noSuppliers": "Aucun fournisseur pour l’instant.",
+    "addSupplier": "Ajouter un fournisseur"
+  }
 }

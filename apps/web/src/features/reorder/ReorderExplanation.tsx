@@ -40,6 +40,13 @@ export function ReorderExplanation({ rec }: { rec: ReorderRecommendation }) {
           onOrder: qty(rec.onOrder),
           rop: qty(rec.reorderPoint),
         });
+      case 'positionMin':
+        return t('reorder:explain.positionMin', {
+          onHand: qty(rec.onHand),
+          onOrder: qty(rec.onOrder),
+          min: qty(rec.minStockLevel),
+          sales: qty(rec.salesReorderPoint ?? '0'),
+        });
       case 'orderComputed':
         return t('reorder:explain.orderComputed', {
           qty: qty(rec.suggestedQuantity),
