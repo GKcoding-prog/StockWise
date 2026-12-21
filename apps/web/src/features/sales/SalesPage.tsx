@@ -13,15 +13,13 @@ import { useDebounced, useUrlFilters } from '@/lib/hooks';
 import { SaleStatusBadge } from './SaleStatusBadge';
 import { useSales } from './queries';
 
-const PAGE_SIZE = 25;
-
 /** UC-31: sales history, newest first. Employees only see their own (enforced by the API). */
 export function SalesPage() {
   const { t } = useTranslation();
   const f = useFormat();
   const can = useCan();
   const navigate = useNavigate();
-  const { values, page, set } = useUrlFilters([
+  const { values, page, pageSize, set } = useUrlFilters([
     'q',
     'status',
     'paymentMethod',
@@ -35,7 +33,7 @@ export function SalesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the debounced text
   }, [debounced]);
 
-  const query = useSales({ ...values, page, pageSize: PAGE_SIZE });
+  const query = useSales({ ...values, page, pageSize });
   const filtered = Object.values(values).some(Boolean);
 
   return (
@@ -172,9 +170,10 @@ export function SalesPage() {
             </ul>
             <Pagination
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={query.data.meta.total}
               onPage={(n) => set({ page: n })}
+              onPageSize={(n) => set({ pageSize: n })}
             />
           </>
         )}

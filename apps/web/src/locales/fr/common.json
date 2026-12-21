@@ -25,7 +25,12 @@
     "label": "Pagination",
     "range": "{{from}}–{{to}} sur {{total}}",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "first": "Première page",
+    "last": "Dernière page",
+    "goTo": "Aller à la page {{page}}",
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "perPage": "Lignes par page"
   },
   "nav": {
     "main": "Navigation principale",

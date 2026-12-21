@@ -7,13 +7,11 @@ import { useUrlFilters } from '@/lib/hooks';
 import { MovementTable } from './MovementTable';
 import { useMovements } from './queries';
 
-const PAGE_SIZE = 30;
-
 /** Global ledger with filters (docs/06 §3.4). */
 export function MovementsPage() {
   const { t } = useTranslation();
-  const { values, page, set } = useUrlFilters(['type', 'from', 'to', 'flagged'] as const);
-  const query = useMovements({ ...values, page, pageSize: PAGE_SIZE });
+  const { values, page, pageSize, set } = useUrlFilters(['type', 'from', 'to', 'flagged'] as const);
+  const query = useMovements({ ...values, page, pageSize });
   const filtered = Object.values(values).some(Boolean);
 
   return (
@@ -80,9 +78,10 @@ export function MovementsPage() {
             <MovementTable movements={query.data.data} showProduct />
             <Pagination
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={query.data.meta.total}
               onPage={(p) => set({ page: p })}
+              onPageSize={(n) => set({ pageSize: n })}
             />
           </>
         )}

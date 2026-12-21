@@ -15,14 +15,12 @@ import { PurchaseStatusBadge } from './PurchaseStatusBadge';
 import { isOverdue } from './purchase-rules';
 import { usePurchases } from './queries';
 
-const PAGE_SIZE = 25;
-
 /** UC-20 list: status tabs, search, newest first (docs/06 §3.5). */
 export function PurchasesPage() {
   const { t } = useTranslation();
   const f = useFormat();
   const navigate = useNavigate();
-  const { values, page, set } = useUrlFilters(['q', 'status', 'supplierId'] as const);
+  const { values, page, pageSize, set } = useUrlFilters(['q', 'status', 'supplierId'] as const);
   const [search, setSearch] = useState(values.q);
   const debounced = useDebounced(search);
   useEffect(() => {
@@ -30,7 +28,7 @@ export function PurchasesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to the debounced text
   }, [debounced]);
 
-  const query = usePurchases({ ...values, page, pageSize: PAGE_SIZE });
+  const query = usePurchases({ ...values, page, pageSize });
   const filtered = !!(values.q || values.status || values.supplierId);
 
   return (
@@ -135,9 +133,10 @@ export function PurchasesPage() {
             </ul>
             <Pagination
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
               total={query.data.meta.total}
               onPage={(n) => set({ page: n })}
+              onPageSize={(n) => set({ pageSize: n })}
             />
           </>
         )}
