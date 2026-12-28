@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChangePasswordSchema, UpdateMeSchema } from '@stockwise/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { z } from 'zod';
 import { useAuth, useMe } from '@/app/auth';
 import { Button } from '@/components/ui/Button';
@@ -174,6 +175,20 @@ export function ProfilePage() {
           >
             {t('settings:sessions.submit')}
           </Button>
+        </Card>
+
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div className="max-w-xl">
+            <h2 className="font-semibold">{t('settings:privacy.title')}</h2>
+            <p className="mt-0.5 text-sm text-stone-600">{t('settings:privacy.text')}</p>
+          </div>
+          <Link
+            to="/confidentialite"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-800 hover:underline"
+          >
+            <ShieldCheck className="size-4" />
+            {t('settings:privacy.link')}
+          </Link>
         </Card>
       </div>
     </>

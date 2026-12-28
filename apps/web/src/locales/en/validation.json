@@ -21,5 +21,6 @@
   "supplierRequired": "Choose a supplier",
   "dateOrder": "The end date must be after the start date",
   "rangeTooLong": "Choose a period of one year or less",
-  "dateInFuture": "Choose a past date"
+  "dateInFuture": "Choose a past date",
+  "privacyRequired": "You must accept the privacy policy to create an account."
 }

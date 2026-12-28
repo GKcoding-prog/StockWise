@@ -61,5 +61,11 @@
   "no": "No",
   "units": {
     "days": "days"
+  },
+  "legal": {
+    "back": "Back to StockWise",
+    "version": "version {{version}}",
+    "contents": "Contents",
+    "privacy": "Privacy policy"
   }
 }

@@ -3,6 +3,7 @@ export * from './errors';
 export * from './enums';
 export * from './business-settings';
 export * from './plans';
+export * from './legal';
 export * from './schemas/common';
 export * from './schemas/auth';
 export * from './schemas/business';

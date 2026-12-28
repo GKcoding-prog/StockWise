@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_LOCALES } from '../enums';
-import { nullableText } from './common';
+import { nullableText, VALIDATION_MESSAGE_PREFIX } from './common';
 
 export const email = z
   .email()
@@ -22,6 +22,8 @@ export const RegisterSchema = z.object({
   businessName: z.string().trim().min(2).max(120),
   currency: currencyCode.default('BIF'),
   locale: z.enum(SUPPORTED_LOCALES).default('fr'),
+  /** Consent to the privacy policy (Loi n°1/03 du 10 mars 2026): must be ticked. */
+  acceptPrivacyPolicy: z.literal(true, { error: `${VALIDATION_MESSAGE_PREFIX}privacyRequired` }),
 });
 export type RegisterInput = z.input<typeof RegisterSchema>;
 

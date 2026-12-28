@@ -74,5 +74,10 @@
     "emptyText": "Categories help filter products and reports.",
     "productCount_one": "{{count}} active product",
     "productCount_other": "{{count}} active products"
+  },
+  "privacy": {
+    "title": "Privacy and data",
+    "text": "How StockWise handles your data, where it is stored and how to exercise your rights (access, correction, deletion).",
+    "link": "Read the privacy policy"
   }
 }
