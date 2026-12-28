@@ -9,6 +9,8 @@ export interface AccessTokenClaims {
   /** Active business; absent when the user has no membership. */
   bid?: string;
   jti: string;
+  /** Issued-at, in seconds (set by jsonwebtoken). */
+  iat?: number;
 }
 
 /** Short-lived HS256 access tokens (docs/01 §8). Kept in memory by the SPA. */

@@ -29,6 +29,13 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
+  /**
+   * Account lockout (docs/01 §8): after this many failed logins for one email within
+   * LOGIN_LOCKOUT_MINUTES, further attempts are refused until the oldest failure ages out.
+   * Applies to unknown emails too, so the lock never reveals which accounts exist. 0 = off.
+   */
+  LOGIN_LOCKOUT_ATTEMPTS: z.coerce.number().int().min(0).max(100).default(10),
+  LOGIN_LOCKOUT_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
   THROTTLE_ENABLED: z
     .enum(['true', 'false'])
     .default('true')

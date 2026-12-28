@@ -1,4 +1,4 @@
-import { toCsv, type ReportDocument } from './report-document';
+import { neutralise, toCsv, type ReportDocument } from './report-document';
 import { reportFormat } from './report-i18n';
 import { periodStarts } from './reports.service';
 
@@ -69,6 +69,36 @@ describe('toCsv', () => {
   it('uses , and decimal points in English', () => {
     const lines = toCsv(doc, 'en').slice(1).split('\r\n');
     expect(lines).toContain('Riz; vrac,12.500,1000.00');
+  });
+});
+
+describe('CSV formula injection', () => {
+  it('turns text that a spreadsheet would run as a formula into plain text', () => {
+    expect(neutralise('=HYPERLINK("http://evil.test","Cliquez")')).toBe(
+      `'=HYPERLINK("http://evil.test","Cliquez")`,
+    );
+    expect(neutralise('+cmd|calc')).toBe(`'+cmd|calc`);
+    expect(neutralise('@SUM(A1:A9)')).toBe(`'@SUM(A1:A9)`);
+    expect(neutralise('-2+3')).toBe(`'-2+3`);
+    expect(neutralise('\t=1')).toBe(`'\t=1`);
+  });
+
+  it('leaves numbers, negative ones included, and ordinary text alone', () => {
+    expect(neutralise('-12.5')).toBe('-12.5');
+    expect(neutralise('-12,5')).toBe('-12,5');
+    expect(neutralise('1000.00')).toBe('1000.00');
+    expect(neutralise('Riz 25 kg')).toBe('Riz 25 kg');
+  });
+
+  it('neutralises a hostile product name in a real export', () => {
+    const hostile: ReportDocument = {
+      ...doc,
+      sections: [
+        { ...doc.sections[0]!, rows: [[{ text: '=1+1' }, { text: '1' }, { text: '-5.00' }]] },
+      ],
+    };
+    const lines = toCsv(hostile, 'en').slice(1).split('\r\n');
+    expect(lines).toContain(`'=1+1,1,-5.00`);
   });
 });
 

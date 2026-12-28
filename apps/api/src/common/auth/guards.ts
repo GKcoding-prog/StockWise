@@ -19,16 +19,31 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly tokens: AccessTokenService,
+    private readonly prisma: PrismaService,
     private readonly cls: ClsService<AppClsStore>,
   ) {}
 
-  canActivate(ctx: ExecutionContext): boolean {
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
     if (flag(this.reflector, IS_PUBLIC, ctx)) return true;
     const req = ctx.switchToHttp().getRequest<Request>();
     const header = req.headers.authorization;
     if (!header?.startsWith('Bearer '))
       throw new AppError('UNAUTHENTICATED', 'Missing access token');
     const claims = this.tokens.verify(header.slice('Bearer '.length).trim());
+    // A token issued before "log out everywhere" or a password change is refused at once.
+    // TOKEN_EXPIRED makes the client try its refresh cookie: only devices that kept a valid
+    // session get a new token; the others are signed out. Compared in whole seconds (iat).
+    const user = await this.prisma.user.findUnique({
+      where: { id: claims.sub },
+      select: { sessionsRevokedAt: true },
+    });
+    if (!user) throw new AppError('UNAUTHENTICATED', 'Unknown user');
+    if (
+      user.sessionsRevokedAt &&
+      (claims.iat ?? 0) < Math.floor(user.sessionsRevokedAt.getTime() / 1000)
+    ) {
+      throw new AppError('TOKEN_EXPIRED', 'Session ended on all devices');
+    }
     this.cls.set('userId', claims.sub);
     this.cls.set('tokenBusinessId', claims.bid);
     return true;

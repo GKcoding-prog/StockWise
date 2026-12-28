@@ -10,7 +10,11 @@ export function useErrorMessage(): (error: unknown) => string {
   return useCallback(
     (error: unknown) => {
       if (error instanceof ApiError) {
-        return t(`errors:${error.code}`, { defaultValue: t('errors:INTERNAL_ERROR') });
+        const values =
+          error.details && typeof error.details === 'object' && !Array.isArray(error.details)
+            ? (error.details as Record<string, unknown>)
+            : {};
+        return t(`errors:${error.code}`, { ...values, defaultValue: t('errors:INTERNAL_ERROR') });
       }
       if (error instanceof TypeError) return t('errors:NETWORK');
       return t('errors:INTERNAL_ERROR');
