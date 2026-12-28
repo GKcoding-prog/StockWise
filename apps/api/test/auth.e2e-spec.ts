@@ -255,4 +255,124 @@ describe('Auth & sessions (UC-01, UC-02)', () => {
       .send({ email: owner.email, password: 'An0ther-Secret!' })
       .expect(200);
   });
+
+  /** Access tokens carry iat in whole seconds: wait so "before the revocation" is unambiguous. */
+  const nextSecond = () => new Promise((r) => setTimeout(r, 1100));
+
+  it('ends every device at once on "log out everywhere", access tokens included', async () => {
+    const owner = await registerOwner(t);
+    const other = await t
+      .http()
+      .post('/api/v1/auth/login')
+      .send({ email: owner.email, password: PASSWORD })
+      .expect(200);
+    const otherToken = { Authorization: `Bearer ${other.body.accessToken}` };
+    const otherCookie = refreshCookieOf(other);
+    await t.http().get('/api/v1/me').set(otherToken).expect(200);
+    await nextSecond();
+
+    await t.http().post('/api/v1/auth/logout-all').set(auth(owner)).expect(204);
+
+    // The stolen phone's access token stops working now, not in 15 minutes.
+    const me = await t.http().get('/api/v1/me').set(otherToken).expect(401);
+    expect(me.body.error.code).toBe('TOKEN_EXPIRED');
+    await t.http().get('/api/v1/products').set(otherToken).expect(401);
+    await t.http().post('/api/v1/auth/refresh').set('Cookie', otherCookie).expect(401);
+    await t.http().get('/api/v1/me').set(auth(owner)).expect(401);
+    expect(
+      await t.prisma.auditLog.count({ where: { action: 'auth.logout_all', userId: owner.userId } }),
+    ).toBe(1);
+
+    // Signing in again works normally.
+    const fresh = await t
+      .http()
+      .post('/api/v1/auth/login')
+      .send({ email: owner.email, password: PASSWORD })
+      .expect(200);
+    await t
+      .http()
+      .get('/api/v1/me')
+      .set({ Authorization: `Bearer ${fresh.body.accessToken}` })
+      .expect(200);
+  });
+
+  it('on a password change, cuts other devices at once and lets this one refresh', async () => {
+    const owner = await registerOwner(t);
+    const other = await t
+      .http()
+      .post('/api/v1/auth/login')
+      .send({ email: owner.email, password: PASSWORD })
+      .expect(200);
+    const otherToken = { Authorization: `Bearer ${other.body.accessToken}` };
+    await nextSecond();
+
+    await t
+      .http()
+      .post('/api/v1/me/change-password')
+      .set(auth(owner))
+      .set('Cookie', owner.cookie)
+      .send({ currentPassword: PASSWORD, newPassword: 'An0ther-Secret!' })
+      .expect(204);
+
+    await t.http().get('/api/v1/me').set(otherToken).expect(401);
+    // This device's old access token is refused too, but its refresh cookie still works,
+    // and the new access token is accepted.
+    const mine = await t.http().get('/api/v1/me').set(auth(owner)).expect(401);
+    expect(mine.body.error.code).toBe('TOKEN_EXPIRED');
+    const refreshed = await t
+      .http()
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', owner.cookie)
+      .expect(200);
+    await t
+      .http()
+      .get('/api/v1/me')
+      .set({ Authorization: `Bearer ${refreshed.body.accessToken}` })
+      .expect(200);
+  });
+
+  describe('account lockout (docs/01 §8)', () => {
+    const login = (email: string, password: string) =>
+      t.http().post('/api/v1/auth/login').send({ email, password });
+    const failTimes = async (email: string, n: number) => {
+      for (let k = 0; k < n; k++) await login(email, 'Wrong-password-1').expect(401);
+    };
+    afterEach(() => jest.restoreAllMocks());
+
+    it('locks an account after 10 failed logins, even with the right password, then lifts', async () => {
+      const owner = await registerOwner(t);
+      await failTimes(owner.email, 10);
+
+      const locked = await login(owner.email, PASSWORD).expect(429);
+      expect(locked.body.error.code).toBe('ACCOUNT_LOCKED');
+      expect(locked.body.error.details.retryAfterMinutes).toBeGreaterThanOrEqual(1);
+      expect(locked.body.error.details.retryAfterMinutes).toBeLessThanOrEqual(15);
+      // Refused attempts are not recorded, so the lock can't be extended forever.
+      expect(
+        await t.prisma.auditLog.count({
+          where: { action: 'auth.login_failed', after: { path: ['email'], equals: owner.email } },
+        }),
+      ).toBe(10);
+
+      // 16 minutes later the failures have left the window.
+      const later = Date.now() + 16 * 60_000;
+      jest.spyOn(Date, 'now').mockReturnValue(later);
+      await login(owner.email, PASSWORD).expect(200);
+    });
+
+    it('locks unknown emails the same way, so the lock reveals nothing', async () => {
+      const ghost = `ghost-${Date.now()}@example.test`;
+      await failTimes(ghost, 10);
+      const res = await login(ghost, 'Wrong-password-1').expect(429);
+      expect(res.body.error.code).toBe('ACCOUNT_LOCKED');
+    });
+
+    it('starts counting again after a successful login', async () => {
+      const owner = await registerOwner(t);
+      await failTimes(owner.email, 9);
+      await login(owner.email, PASSWORD).expect(200);
+      await failTimes(owner.email, 9);
+      await login(owner.email, PASSWORD).expect(200);
+    });
+  });
 });

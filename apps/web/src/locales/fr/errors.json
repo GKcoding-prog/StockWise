@@ -6,6 +6,7 @@
   "UNAUTHENTICATED": "Votre session a expiré. Reconnectez-vous.",
   "TOKEN_EXPIRED": "Votre session a expiré. Reconnectez-vous.",
   "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
+  "ACCOUNT_LOCKED": "Trop de tentatives de connexion échouées. Pour protéger ce compte, réessayez dans {{retryAfterMinutes}} minute(s).",
   "REFRESH_TOKEN_REUSED": "Votre session a été fermée par sécurité. Reconnectez-vous.",
   "FORBIDDEN": "Vous n’avez pas l’autorisation de faire cela.",
   "PLAN_UPGRADE_REQUIRED": "Cette fonction n’est pas incluse dans votre abonnement.",

@@ -8,3 +8,10 @@ onlyBuiltDependencies:
   - prisma
   - esbuild
   - '@nestjs/core'
+
+# Security fixes for transitive dependencies of the Prisma CLI (dev tooling only), within the
+# same major version. Drop each one once Prisma ships with the patched version (pnpm audit).
+overrides:
+  cross-spawn@>=7.0.0 <7.1.2: ^7.1.2
+  mysql2@<3.25.0: ^3.25.0
+  effect@<3.22.1: ^3.22.6

@@ -296,14 +296,18 @@ Any mismatch raises a CRITICAL alert and is logged. That should never happen, an
 | Business-level isolation | §6 layers + isolation test suite |
 | Server-side validation | Zod pipe on every endpoint; DB CHECK constraints |
 | SQL injection | Prisma parameterised queries; `$queryRaw` only with tagged templates, never `$queryRawUnsafe` |
-| Rate limiting | `@nestjs/throttler` |
+| Rate limiting | `@nestjs/throttler`: 100 req/min per IP; login and register 5/min per IP + email |
+| Account lockout | 10 failed logins for one email in 15 min → refused for 15 min, counted from `auth.login_failed` audit rows; unknown emails locked the same way (no account enumeration); refused attempts not recorded, so the lock lifts on its own |
+| Immediate session revocation | "Log out everywhere" and password change stamp `users.sessionsRevokedAt`; every authenticated request refuses access tokens issued before it (`TOKEN_EXPIRED`), so a lost phone loses access at once, not after 15 min |
+| CSV formula injection | Report CSV cells starting with `= + - @` (except plain numbers) are prefixed with `'` |
+| Web security headers | `netlify.toml`: strict CSP (`'self'` only, no inline or eval), `frame-ancestors 'none'`, HSTS, nosniff, Referrer-Policy, Permissions-Policy; guarded by a unit test |
 | Secure tokens | §8 (memory + httpOnly cookie, rotation, hashing) |
 | Audit logs | AuditModule; append-only trigger |
 | HTTPS | Nginx + Let's Encrypt, HSTS |
 | Backups & recovery | §15 |
 | Not relying on frontend checks | All permission and plan checks enforced in guards |
 
-Also: secrets only in environment variables (never committed), `npm audit` in CI, dependency updates monthly, and no stack traces in production responses.
+Also: secrets only in environment variables (never committed), `pnpm audit` in CI (transitive fixes via `overrides` in pnpm-workspace.yaml), dependency updates monthly, and no stack traces in production responses.
 
 ## 14. Testing strategy
 

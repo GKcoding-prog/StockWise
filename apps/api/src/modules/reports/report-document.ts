@@ -47,13 +47,24 @@ export interface ReportSection {
  * French uses `;` between fields and `,` for decimals, English `,` and `.`.
  * Starts with a UTF-8 BOM so accents show correctly. One block per section.
  */
+/**
+ * Stops CSV formula injection (OWASP): a product or supplier name such as `=HYPERLINK(…)`
+ * would run as a formula when the file opens in Excel. Text starting with = + - @ or a
+ * tab/CR gets a leading apostrophe, which spreadsheets show as plain text. Plain numbers,
+ * negative ones included, are left alone so they stay numbers.
+ */
+export function neutralise(v: string): string {
+  if (/^-?\d+([.,]\d+)?$/.test(v)) return v;
+  return /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+}
+
 export function toCsv(doc: ReportDocument, lang: 'fr' | 'en'): string {
   const sep = lang === 'fr' ? ';' : ',';
   const decimal = (v: string) =>
     lang === 'fr' && /^-?\d+(\.\d+)?$/.test(v) ? v.replace('.', ',') : v;
   const quote = (v: string) =>
     v.includes(sep) || /["\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-  const line = (cells: string[]) => cells.map((c) => quote(c)).join(sep);
+  const line = (cells: string[]) => cells.map((c) => quote(neutralise(c))).join(sep);
   const value = (c: ReportCell) => decimal(c.raw ?? c.text);
 
   const out: string[] = [

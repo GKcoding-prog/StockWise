@@ -119,6 +119,8 @@ model User {
   locale         String?   @db.VarChar(5)
   lastBusinessId String?   @db.Uuid
   lastLoginAt    DateTime? @db.Timestamptz(3)
+  /// Access tokens issued before this instant are refused (log out everywhere, password change).
+  sessionsRevokedAt DateTime? @db.Timestamptz(3)
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
@@ -748,6 +750,8 @@ model AuditLog {
   @@index([businessId, createdAt])
   @@index([businessId, entityType, entityId])
   @@index([businessId, userId, createdAt])
+  /// Login lockout reads recent auth.login_failed rows (docs/01 §8).
+  @@index([action, createdAt])
   @@map("audit_logs")
 }
 

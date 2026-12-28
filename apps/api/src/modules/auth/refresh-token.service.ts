@@ -121,7 +121,16 @@ export class RefreshTokenService {
     });
   }
 
+  /**
+   * Ends the user's sessions on every device (except the one holding `exceptRaw`): revokes
+   * their refresh tokens and stamps sessionsRevokedAt, so access tokens already handed out
+   * stop working on the next request instead of living out their 15 minutes (docs/01 §8).
+   */
   async revokeAllForUser(userId: string, exceptRaw?: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { sessionsRevokedAt: new Date() },
+    });
     await this.prisma.refreshToken.updateMany({
       where: {
         userId,
