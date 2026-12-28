@@ -46,6 +46,11 @@ export function LoginPage() {
           <Link to="/register" className="font-medium text-brand-800 hover:underline">
             {t('auth:login.registerLink')}
           </Link>
+          <span className="mt-3 block text-center text-xs">
+            <Link to="/confidentialite" className="text-stone-500 hover:underline">
+              {t('common:legal.privacy')}
+            </Link>
+          </span>
         </>
       }
     >

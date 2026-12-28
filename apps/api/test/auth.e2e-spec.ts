@@ -1,3 +1,4 @@
+import { PRIVACY_POLICY_VERSION } from '@stockwise/shared';
 import {
   PASSWORD,
   addMember,
@@ -43,7 +44,12 @@ describe('Auth & sessions (UC-01, UC-02)', () => {
 
   it('rejects a duplicate email, a common password and invalid input', async () => {
     const owner = await registerOwner(t);
-    const base = { fullName: 'Someone', businessName: 'Shop', password: PASSWORD };
+    const base = {
+      fullName: 'Someone',
+      businessName: 'Shop',
+      password: PASSWORD,
+      acceptPrivacyPolicy: true,
+    };
     const dup = await t
       .http()
       .post('/api/v1/auth/register')
@@ -60,8 +66,41 @@ describe('Auth & sessions (UC-01, UC-02)', () => {
 
     const bad = await t.http().post('/api/v1/auth/register').send({ email: 'nope' }).expect(400);
     expect(bad.body.error.details.map((d: { path: string }) => d.path)).toEqual(
-      expect.arrayContaining(['email', 'password', 'fullName', 'businessName']),
+      expect.arrayContaining([
+        'email',
+        'password',
+        'fullName',
+        'businessName',
+        'acceptPrivacyPolicy',
+      ]),
     );
+  });
+
+  it('requires consent to the privacy policy and records which version was accepted', async () => {
+    const input = {
+      fullName: 'Someone',
+      businessName: 'Shop',
+      password: PASSWORD,
+      email: `consent-${Date.now()}@example.test`,
+    };
+    const refused = await t.http().post('/api/v1/auth/register').send(input).expect(400);
+    expect(refused.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path: 'acceptPrivacyPolicy' })]),
+    );
+    await t
+      .http()
+      .post('/api/v1/auth/register')
+      .send({ ...input, acceptPrivacyPolicy: false })
+      .expect(400);
+
+    const ok = await t
+      .http()
+      .post('/api/v1/auth/register')
+      .send({ ...input, acceptPrivacyPolicy: true })
+      .expect(201);
+    const user = await t.prisma.user.findUniqueOrThrow({ where: { id: ok.body.user.id } });
+    expect(user.privacyPolicyVersion).toBe(PRIVACY_POLICY_VERSION);
+    expect(user.privacyPolicyAcceptedAt).toBeInstanceOf(Date);
   });
 
   it('rejects wrong credentials with the same error whether or not the email exists, and audits it', async () => {

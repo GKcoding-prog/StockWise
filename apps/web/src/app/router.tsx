@@ -14,6 +14,12 @@ function page(
 }
 
 export const router = createBrowserRouter([
+  // Public whether signed in or not, so it can be read before registering.
+  {
+    path: '/confidentialite',
+    ...page(() => import('@/features/legal/PrivacyPolicyPage'), 'PrivacyPolicyPage'),
+  },
+  { path: '/privacy', element: <Navigate to="/confidentialite" replace /> },
   {
     element: <PublicOnlyRoute />,
     children: [

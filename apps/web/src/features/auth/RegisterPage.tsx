@@ -96,6 +96,33 @@ export function RegisterPage() {
             )}
           </Field>
         </div>
+        <div>
+          <label className="flex items-start gap-2 text-sm text-stone-700">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 rounded border-stone-300 accent-brand-800"
+              aria-invalid={errors.acceptPrivacyPolicy ? true : undefined}
+              {...register('acceptPrivacyPolicy')}
+            />
+            <span>
+              {t('auth:register.acceptPrivacy.before')}
+              <Link
+                to="/confidentialite"
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-brand-800 hover:underline"
+              >
+                {t('auth:register.acceptPrivacy.link')}
+              </Link>
+              {t('auth:register.acceptPrivacy.after')}
+            </span>
+          </label>
+          {errors.acceptPrivacyPolicy && (
+            <p role="alert" className="mt-1 text-sm text-red-700">
+              {v(errors.acceptPrivacyPolicy.message)}
+            </p>
+          )}
+        </div>
         <Button type="submit" className="w-full" loading={isSubmitting}>
           {t('auth:register.submit')}
         </Button>

@@ -21,5 +21,6 @@
   "supplierRequired": "Choisissez un fournisseur",
   "dateOrder": "La date de fin doit être après la date de début",
   "rangeTooLong": "Choisissez une période d’un an au maximum",
-  "dateInFuture": "Choisissez une date passée"
+  "dateInFuture": "Choisissez une date passée",
+  "privacyRequired": "Vous devez accepter la politique de confidentialité pour créer un compte."
 }

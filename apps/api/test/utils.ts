@@ -59,7 +59,13 @@ export async function registerOwner(t: TestApp, businessName = 'Test Shop'): Pro
   const res = await t
     .http()
     .post('/api/v1/auth/register')
-    .send({ fullName: 'Owner Person', email, password: PASSWORD, businessName })
+    .send({
+      fullName: 'Owner Person',
+      email,
+      password: PASSWORD,
+      businessName,
+      acceptPrivacyPolicy: true,
+    })
     .expect(201);
   return {
     token: res.body.accessToken,

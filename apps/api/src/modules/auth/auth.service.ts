@@ -1,3 +1,4 @@
+import { PRIVACY_POLICY_VERSION } from '@stockwise/shared';
 import { Injectable } from '@nestjs/common';
 import type { LoginSchema, RegisterSchema } from '@stockwise/shared';
 import type { z } from 'zod';
@@ -59,6 +60,8 @@ export class AuthService {
             email: input.email,
             passwordHash,
             fullName: input.fullName,
+            privacyPolicyAcceptedAt: new Date(),
+            privacyPolicyVersion: PRIVACY_POLICY_VERSION,
             locale: input.locale,
           },
         });
